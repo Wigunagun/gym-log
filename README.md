@@ -1,0 +1,34 @@
+# Gym Log
+
+Aplikasi pencatat gym (PWA) untuk iPhone. Data utama disimpan di perangkat, salinannya otomatis dikirim ke Google Sheets.
+
+## 1. Siapkan Google Sheets (±10 menit)
+1. Buat spreadsheet baru di Google Sheets, beri nama "Gym Log".
+2. Menu **Extensions → Apps Script**. Hapus isi file, tempel seluruh isi `apps-script/Code.gs`.
+3. Ganti `GANTI-DENGAN-TOKEN-RAHASIA` dengan kata sandi acak panjang buatanmu (catat, nanti dipakai di app).
+4. Klik **Deploy → New deployment → Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy lalu izinkan akses.
+5. Salin **Web app URL** yang berakhiran `/exec`.
+
+Sheet "Log" dan "State" dibuat otomatis saat sesi pertama dikirim. "Log" berisi satu baris per set (tanggal, week, cabang, hari, gerakan, set, beban, reps, catatan). Jangan ubah sheet "State", itu data yang dipakai app.
+
+Catatan keamanan: URL dan token berfungsi seperti kata sandi. Jangan dibagikan atau ditaruh di GitHub.
+
+## 2. Taruh di GitHub Pages
+1. Buat repository baru di GitHub, misalnya `gym-log` (public agar Pages gratis).
+2. Unggah isi folder ini: `index.html`, `manifest.webmanifest`, `sw.js`, `icon-*.png`, `README.md`. Folder `apps-script` boleh tidak diunggah.
+3. **Settings → Pages → Branch: main, folder: / (root) → Save.**
+4. Tunggu satu-dua menit, alamat app: `https://NAMAKAMU.github.io/gym-log/`.
+
+## 3. Pasang di iPhone
+1. Buka alamat itu di **Safari** (bukan di aplikasi lain).
+2. Tombol Share → **Add to Home Screen**.
+3. Buka dari ikon baru di Home Screen. Buka sekali saat online supaya tersimpan untuk offline.
+4. Di app, buka bagian **Data dan cadangan**, isi URL Apps Script dan token, lalu **Simpan dan sinkron**. Ini cukup sekali per perangkat.
+
+## Cara kerja
+- Selesai sesi → data masuk antrean dan dikirim ke Sheets begitu ada koneksi.
+- Saat app dibuka, beban dan riwayat terbaru ditarik dari Sheets kalau lebih baru.
+- iOS bisa menghapus data situs yang lama tidak dipakai. Karena itu salinan di Sheets penting. Tombol **Salin cadangan** tetap tersedia.
+
+## Memperbarui app
+Ganti `index.html` di GitHub. Buka app dua kali (versi baru dimuat pada pembukaan kedua).
