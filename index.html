@@ -288,7 +288,7 @@ function flush(done){var c=cfg(),q=state.queue||[];if(!c.url||!c.token){setSync(
 function pull(){var c=cfg();if(!c.url||!c.token||(state.queue&&state.queue.length))return;
  fetch(c.url+(c.url.indexOf("?")<0?"?":"&")+"token="+encodeURIComponent(c.token)).then(function(r){return r.json()}).then(function(j){
   if(j&&j.ts&&j.ts>(state.sts||0)&&j.weights){state.weights=j.weights;if(Array.isArray(j.history))state.history=j.history;state.sts=j.ts;persist();render();setSync("Data terbaru ditarik dari Google Sheets.")}else setSync("Tersinkron ke Google Sheets.")}).catch(function(){setSync("Offline, memakai data perangkat.")})}
-function sync(){flush(function(){if(window.flushDays)flushDays();pull()})}
+function sync(){flush(function(){if(window.flushDays)flushDays();pull();if(window.pullHealth)pullHealth()})}
 $("saveSync").addEventListener("click",function(){state.sync={url:$("syncUrl").value.trim(),token:$("syncToken").value.trim()};persist();sync()});
 $("syncNow").addEventListener("click",sync);
 $("syncUrl").value=cfg().url||"";$("syncToken").value=cfg().token||"";
@@ -367,7 +367,7 @@ function renderFood(){ens();var d=state.fdate,t=tot(d),ty=dtype(d),K=kt(d),P=sta
  $("fSum").innerHTML='<div class="c2"><div class="mrow"><span>Kalori</span><span>'+Math.round(t.k)+' / '+K+' kkal</span></div>'+bar(t.k,K)
  +'<div class="mrow"><span>Protein</span><span>'+r1(t.p)+' / '+P+' g</span></div>'+bar(t.p,P)
  +'<div class="mrow sm"><span>Karbo '+r1(t.c)+' g</span><span>Lemak '+r1(t.f)+' g</span></div>'
- +'<p class="sm" style="margin:8px 0 0">'+(remK>=0?'Sisa '+remK+' kkal':'Lebih '+(-remK)+' kkal')+' · '+(remP>0?'protein kurang '+remP+' g':'target protein tercapai')+'</p></div>';
+ +'<p class="sm" style="margin:8px 0 0">'+(remK>=0?'Sisa '+remK+' kkal':'Lebih '+(-remK)+' kkal')+' · '+(remP>0?'protein kurang '+remP+' g':'target protein tercapai')+'</p>'+burnLine(d,t)+'</div>';
  var h='';dayFood(d).forEach(function(e){h+='<div class="fe">'+(e.ph?'<img data-ph="'+esc(e.ph)+'" alt="Foto makanan" data-open="'+esc(e.ph)+'">':'')+'<div class="tx"><b style="font-weight:500">'+esc(e.n)+'</b><br><span class="sm">'+esc(e.t||"")+' · '+Math.round(e.k)+' kkal · P '+r1(e.p)+' · K '+r1(e.c)+' · L '+r1(e.f)+'</span>'+(e.d?'<br><span class="sm">'+esc(e.d)+'</span>':'')+'</div><button data-fav="'+e.id+'" aria-label="Simpan favorit">★</button><button data-del="'+e.id+'" aria-label="Hapus">✕</button></div>'});
  $("fList").innerHTML=h?'<div class="c2" style="padding:2px 12px">'+h+'</div>':'<p class="sm">Belum ada makanan dicatat hari ini.</p>';
  $("fFav").innerHTML=state.fav.length?'<span class="sm" style="display:block;margin:0 0 4px">Favorit (ketuk untuk menambah)</span>'+state.fav.map(function(f){return '<span class="chip"><button data-addfav="'+f.id+'">'+esc(f.n)+' · '+Math.round(f.k)+'</button><button data-rmfav="'+f.id+'" aria-label="Hapus favorit">✕</button></span>'}).join(""):'';
@@ -432,6 +432,7 @@ function renderDash(){ens();var H=state.history,today=new Date(),m0=mon(today),w
  +'<div class="c2"><b style="font-weight:500">Kalori 14 hari</b>'+(hasF?'<div class="chart">'+bars(k,kl,{label:"Kalori harian",targets:kt2})+'</div><p class="sm" style="margin:0">Garis hijau = target hari itu</p>':'<p class="sm">Belum ada data nutrisi.</p>')+'</div>'
  +'<div class="c2"><b style="font-weight:500">Protein 14 hari (g)</b>'+(hasF?'<div class="chart">'+bars(pr,kl,{label:"Protein harian",targets:pt})+'</div>':'<p class="sm">Belum ada data nutrisi.</p>')+'</div>'
  +'<div class="c2"><b style="font-weight:500">Suplemen 14 hari terakhir</b><div style="margin-top:6px">'+spRows+'</div></div>'
+ +healthCards()
  +'<div class="c2"><b style="font-weight:500">Ringkasan AI</b><div class="act"><button class="btn2" id="dAi">Buat ringkasan</button><span class="sm" id="dAiMsg"></span></div>'+(state.insight?'<div class="sm" style="margin:8px 0 0">'+esc(state.insight.date)+'</div><div style="margin-top:6px;font-size:14px">'+md(state.insight.text)+'</div>':'')+'</div>'
  +'<div class="c2"><b style="font-weight:500">Foto progres</b><div class="act"><label class="btn2" for="gPhoto" style="display:inline-flex;align-items:center">Tambah foto</label><input type="file" id="gPhoto" accept="image/*" hidden><span class="sm" id="gMsg"></span></div>'
  +(gal.length?'<div class="gal" style="margin-top:10px">'+gal.map(function(p){return '<figure><img data-ph="'+esc(p.id)+'" data-open="'+esc(p.id)+'" alt="Foto progres">'+esc(p.date)+'</figure>'}).join("")+'</div>':'<p class="sm">Foto disimpan di perangkat ini saja, tidak ikut ke Google Sheets.</p>')+'</div>';
@@ -449,7 +450,7 @@ function aiErr(j){var e=String(j&&j.error||"");if(e==="no_key")return "Kunci API
 function ctx(){var d=ymd(new Date()),t=tot(d),sp=state.supp[d]||{},days=[];for(var i=6;i>=0;i--){var dd=ymd(addD(new Date(),-i)),tt=tot(dd);days.push({tanggal:dd,kkal:Math.round(tt.k),protein:Math.round(tt.p),suplemen:state.suppList.filter(function(x){return (state.supp[dd]||{})[x.id]}).map(function(x){return x.n})})}
  var b=BRANCHES.filter(function(x){return x.id===state.branch})[0];
  return {tanggal:d,week:state.wk,minggu_deload:isDeload(),tipe_hari:dtype(d),cabang:b?b.n:"",target:{kkal:kt(d),protein_g:state.tg.p},hari_ini:{kkal:Math.round(t.k),protein:r1(t.p),karbo:r1(t.c),lemak:r1(t.f),makanan:dayFood(d).map(function(e){return e.n+" ("+Math.round(e.k)+" kkal)"}),suplemen_diminum:state.suppList.filter(function(x){return sp[x.id]}).map(function(x){return x.n})},
- suplemen_daftar:state.suppList.map(function(x){return x.n+(x.note?" - "+x.note:"")}),tujuh_hari:days,
+ suplemen_daftar:state.suppList.map(function(x){return x.n+(x.note?" - "+x.note:"")}),tujuh_hari:days,kesehatan_7hari:healthCtx(),
  sesi_terakhir:state.history.slice(-4).map(function(h){return {tanggal:h.date,hari:h.day,naik_beban:h.up||[],catatan:h.notes||{}}})}}
 $("fAi").onclick=function(){var n=$("fName").value.trim();if(!pend&&!n){$("fMsg").textContent="Isi nama makanan atau lampirkan foto dulu.";return}
  $("fMsg").textContent="AI sedang memperkirakan...";$("fAi").disabled=true;
@@ -477,6 +478,27 @@ $("aNew").onclick=function(){state.chat=[];persist();$("aMsg").textContent="";re
 av.addEventListener("click",function(e){var b=e.target.closest("[data-chip]");if(b)send(CHIPS[+b.dataset.chip])});
 dv.addEventListener("click",function(e){if(e.target.id!=="dAi")return;$("dAi").disabled=true;$("dAiMsg").textContent="Menyusun ringkasan...";
  aiCall("ai_insight",{ctx:ctx()},function(j){if(!j.ok||!j.text){$("dAi").disabled=false;$("dAiMsg").textContent=aiErr(j);return}state.insight={date:ymd(new Date()),text:j.text};persist();renderDash()})});
+
+/* Apple Health */
+function hrow(d){var R=(state.health&&state.health.rows)||[];for(var i=0;i<R.length;i++)if(R[i].date===d)return R[i];return null}
+function hmm(h){var m=Math.round((h||0)*60);return Math.floor(m/60)+" j "+pad(m%60)+" m"}
+function healthCtx(){var o=[];for(var i=6;i>=0;i--){var d=ymd(addD(new Date(),-i)),r=hrow(d);if(r)o.push({tanggal:d,kalori_aktif:r.aktif,kalori_basal:r.basal,tidur_jam:r.tidur,deep_jam:r.deep,rem_jam:r.rem,terjaga_jam:r.awake})}return o}
+function burnLine(d,t){var r=hrow(d);if(!r||(!r.aktif&&!r.basal))return '';var tot=r.aktif+r.basal,net=Math.round(t.k-tot);
+ return '<p class="sm" style="margin:6px 0 0">Terbakar: aktif '+r.aktif+' + basal '+r.basal+' = '+tot+' kkal'+(d===ymd(new Date())?' (hari berjalan)':'')+(t.k>0?' · asupan vs terbakar: '+(net<=0?'defisit '+(-net):'surplus '+net)+' kkal (perkiraan)':'')+'</p>'}
+function healthCards(){var R=(state.health&&state.health.rows)||[];
+ if(!R.length)return '<div class="c2"><b style="font-weight:500">Tidur dan kalori terbakar</b><p class="sm" style="margin:6px 0 0">Belum ada data. Hubungkan Health Auto Export (lihat README), lalu ketuk Sinkron sekarang.</p></div>';
+ var today=new Date(),sl=[],ac=[],lb=[];for(var j=13;j>=0;j--){var dd=ymd(addD(today,-j)),r=hrow(dd);sl.push(r?r.tidur:0);ac.push(r?r.aktif:0);lb.push(addD(today,-j).getDate())}
+ var ln=null;for(var k=R.length-1;k>=0;k--){if(R[k].tidur>0){ln=R[k];break}}var h='';
+ if(ln){var tot=ln.tidur,den=(tot+ln.awake)||1,eff=ln.inbed>0?Math.round(tot/ln.inbed*100):null,seg=[["Deep",ln.deep,"var(--ac)"],["REM",ln.rem,"#7f77dd"],["Core",ln.core,"var(--grt)"],["Terjaga",ln.awake,"var(--amt)"]];
+  h+='<div class="c2"><b style="font-weight:500">Tidur terakhir</b><span class="sm" style="margin-left:8px">'+esc(ln.date)+(ln.mulai?' · '+esc(ln.mulai)+' - '+esc(ln.bangun):'')+'</span><div style="font-size:26px;font-weight:500;margin:6px 0 8px">'+hmm(tot)+'</div>'
+  +'<div style="display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--nt)">'+seg.map(function(z){return '<i style="width:'+(z[1]/den*100).toFixed(1)+'%;background:'+z[2]+'"></i>'}).join("")+'</div>'
+  +'<div class="sm" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px">'+seg.map(function(z){return '<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+z[2]+';margin-right:4px"></i>'+z[0]+' '+hmm(z[1])+'</span>'}).join("")+'</div>'
+  +'<p class="sm" style="margin:8px 0 0">'+(eff!=null?'Efisiensi tidur '+eff+'% (waktu tidur dibanding waktu di tempat tidur). ':'')+'Deep + REM '+Math.round((ln.deep+ln.rem)/(tot||1)*100)+'% dari total tidur.</p></div>'}
+ h+='<div class="c2"><b style="font-weight:500">Durasi tidur 14 hari (jam)</b><div class="chart">'+bars(sl,lb,{label:"Durasi tidur",targets:sl.map(function(){return 7})})+'</div><p class="sm" style="margin:0">Garis hijau = acuan 7 jam</p></div>'
+ +'<div class="c2"><b style="font-weight:500">Kalori aktif terbakar 14 hari (kkal)</b><div class="chart">'+bars(ac,lb,{label:"Kalori aktif"})+'</div></div>';
+ return h}
+window.pullHealth=function(){var c=cfg();if(!c.url||!c.token)return;fetch(c.url+(c.url.indexOf("?")<0?"?":"&")+"token="+encodeURIComponent(c.token)+"&what=health").then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&Array.isArray(j.rows)){state.health={rows:j.rows,ts:Date.now()};persist();if(state.view==="dash"||state.view==="food")window.render()}}).catch(function(){})};
+setTimeout(function(){window.pullHealth()},800);
 var r0=window.render;window.render=function(){r0();if(state.view==="food")renderFood();if(state.view==="dash")renderDash();if(state.view==="ask")renderAsk()};
 idbOpen(function(){showView()});
 })();

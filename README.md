@@ -43,3 +43,15 @@ Estimasi kalori dari foto atau teks, ringkasan di dashboard, dan chat tanya jawa
 3. Pakai `Code.gs` versi terbaru, deploy **New version**.
 4. Batas pemakaian harian diatur oleh `DAILY_LIMIT` di `Code.gs` (bawaan 80 panggilan per hari).
 Data yang dikirim ke AI: foto atau nama makanan, ringkasan asupan dan latihan beberapa hari terakhir, dan pertanyaanmu. Jawaban AI hanya perkiraan dan panduan umum, bukan diagnosis.
+
+## Tidur dan kalori terbakar dari Apple Watch (Health Auto Export)
+Apple Health tidak bisa dibaca langsung oleh app web, jadi datanya dikirim oleh aplikasi Health Auto Export (fitur Premium) ke Apps Script-mu.
+1. Pakai `Code.gs` versi terbaru, lalu deploy **New version**.
+2. Di Health Auto Export: **Automations → tambah → REST API**.
+3. **URL:** `URL_EXEC_KAMU?src=health&token=TOKEN_KAMU` (token sama dengan di Code.gs). Apps Script tidak bisa membaca header, jadi token harus ada di URL.
+4. **Data type:** Health Metrics. Pilih metrik: **Active Energy**, **Resting/Basal Energy**, dan **Sleep Analysis**.
+5. **Format:** JSON. **Export version:** v2. **Period:** Previous 7 Days. **Sync:** tiap 1 jam. Batch requests: nonaktif.
+6. Aktifkan automation lalu jalankan sekali manual. Sheet **Kesehatan** akan muncul (satu baris per tanggal), dan sheet **Mentah** menyimpan kiriman terakhir untuk pengecekan.
+7. Di app, buka **Data dan cadangan → Sinkron sekarang**. Kartu tidur dan kalori muncul di Dashboard, dan kalori terbakar muncul di Nutrisi.
+
+Data tidur dan kalori hari berjalan belum final sampai hari berakhir. Nilai di sheet hanya naik atau tetap, sehingga kiriman ulang tidak menggandakan angka.
