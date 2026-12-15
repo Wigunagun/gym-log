@@ -327,11 +327,12 @@ $("list").addEventListener("change",function(e){if(e.target.dataset&&e.target.da
 $("list").addEventListener("click",function(e){var b=e.target.closest(".ck");if(!b)return;var row=b.closest(".set"),x0=exOf(b),x=view(x0),s=dfor(x0).sets[+row.dataset.i];
  s.done=!s.done;row.classList.toggle("done",s.done);b.textContent=s.done?"✓":"○";var n=num(s.r);row.classList.toggle("low",!!(s.done&&n!=null&&n<x.lo));persist();if(s.done)startTimer(x.rest)});
 $("skip").addEventListener("click",function(){clearInterval(tick);$("timer").textContent="0:00"});
-$("finish").addEventListener("click",function(){var dy=day(),up=[],sets={},notes={},names={},any=false;
- dy.ex.forEach(function(x0){var x=view(x0),e=dfor(x0),dn=e.sets.slice(0,x.sets).map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.done&&num(o.s.r)!=null}).map(function(o){return {w:o.s.w,r:num(o.s.r),i:o.i+1}});
+$("finish").addEventListener("click",function(){var dy=day(),up=[],sets={},notes={},names={},any=false,fill=0;
+ dy.ex.forEach(function(x0){var x=view(x0),e=dfor(x0),dn=e.sets.slice(0,x.sets).map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.done}).map(function(o){var rr=num(o.s.r);if(rr==null){rr=x.lo;fill++}return {w:o.s.w,r:rr,i:o.i+1}});
   if(dn.length){any=true;names[x0.id]=x.n;sets[x0.id]=dn;if(e.note&&e.note.trim())notes[x0.id]=e.note.trim();
    var n=nextW(x0,e.sets.slice(0,x.sets));if(n!=null){state.weights[x0.id]=n;up.push(x.n+" → "+n+(x0.step<0?" kg bantuan":" kg"))}}});
  if(!any){toast("Belum ada set yang dicentang.",false);return}
+ if(fill)setTimeout(function(){toast(fill+" set tanpa reps dicatat di batas bawah target.",true)},400);
  var d=new Date(),b=BRANCHES.filter(function(z){return z.id===state.branch})[0];
  var entry={wk:state.wk,date:d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2),day:dy.name,branch:b.n,sets:sets,notes:notes,up:up};state.history.push(entry);state.sts=Date.now();qpush(entry,names);
  if(state.history.length>60)state.history=state.history.slice(-60);delete state.draft[dk()];persist();render();flush();
