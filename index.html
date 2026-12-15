@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#185fa5">
+<meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -102,7 +102,26 @@ body.noai .nav{grid-template-columns:repeat(4,1fr)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.g2 label{font-size:11px;color:var(--tx2);display:block}
 .dl{font-size:12px;color:var(--tx2);margin-left:6px}
 body.noai .nav button[data-v=ask],body.noai #fAi,body.noai .ai{display:none!important}
-.rw{display:flex;gap:8px;margin:6px 0}.rwi{flex:1;text-align:center;border:1px solid #e5e0d8;border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;gap:2px;opacity:.55}.rwi.on{opacity:1;border-color:#1f5fa8;background:#eaf2fb}.ic{font-size:30px;line-height:1.2}.rwi b{font-weight:500}.rwi .sm{font-size:11px}.bg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bgi{text-align:center;font-size:11px;display:flex;flex-direction:column;gap:2px;align-items:center;opacity:.5}.bgi.on{opacity:1}.bgi .ic{width:52px;height:52px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:24px}.bgi.on .ic{background:#fff3cd;box-shadow:0 0 0 3px #f5c542}.dmv{display:flex;gap:6px;justify-content:flex-end;margin-bottom:4px}.dmv .btn2{padding:2px 12px}details.fold>summary{font-weight:500;cursor:pointer}details.fold[open]>summary{margin-bottom:4px}.pb{margin:0}</style>
+.rw{display:flex;gap:8px;margin:6px 0}.rwi{flex:1;text-align:center;border:1px solid #e5e0d8;border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;gap:2px;opacity:.55}.rwi.on{opacity:1;border-color:#1f5fa8;background:#eaf2fb}.ic{font-size:30px;line-height:1.2}.rwi b{font-weight:500}.rwi .sm{font-size:11px}.bg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bgi{text-align:center;font-size:11px;display:flex;flex-direction:column;gap:2px;align-items:center;opacity:.5}.bgi.on{opacity:1}.bgi .ic{width:52px;height:52px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:24px}.bgi.on .ic{background:#fff3cd;box-shadow:0 0 0 3px #f5c542}.dmv{display:flex;gap:6px;justify-content:flex-end;margin-bottom:4px}.dmv .btn2{padding:2px 12px}details.fold>summary{font-weight:500;cursor:pointer}details.fold[open]>summary{margin-bottom:4px}.pb{margin:0}
+:root{--bg:#f2f6f4;--card:#fff;--tx:#1b2a27;--tx2:#586964;--bd:#d9e3de;--bl:#dcf0ed;--blt:#0a5a54;--gr:#e1f2d9;--grt:#2c6a14;--am:#fdf0d5;--amt:#7a4a06;--rd:#fde4e1;--rdt:#8a2a22;--nt:#ebf1ee;--ac:#0f766e}
+@media(prefers-color-scheme:dark){:root{--bg:#121816;--card:#1a2321;--tx:#eaf1ee;--tx2:#9db0aa;--bd:#2c3a36;--bl:#17403c;--blt:#9fe0d8;--gr:#1f3a17;--grt:#b4e08f;--am:#3d2e12;--amt:#f6c76e;--rd:#43211f;--rdt:#f6b8b1;--nt:#24302d;--ac:#4fc3b8}}
+h1{color:var(--blt)}
+.c2{border-left:4px solid var(--ac);box-shadow:0 1px 2px rgba(15,60,50,.06)}
+.c2>b:first-child,.c2>summary:first-child{color:var(--ac)}
+details.fold>summary{color:var(--ac)}
+.dsec{--ac:var(--sc,#0f766e)}
+.dsec .c2{border-left-color:var(--ac)}
+.pill{background:var(--bl);color:var(--blt)}
+.tabs button.on,.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.nav button.on{color:var(--ac)}
+.btn2.p,.bar .main{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pb{background:var(--nt)}
+.pb i{background:var(--ac)}
+.rwi.on{border-color:var(--ac);background:var(--bl)}
+.rwi{border-color:var(--bd)}
+@media(prefers-color-scheme:dark){.bgi.on .ic{background:#4a3a10}}
+.card{box-shadow:0 1px 2px rgba(15,60,50,.06)}
+</style>
 </head>
 <body>
 <nav class="nav" id="nav" aria-label="Menu utama"><button data-v="work" aria-label="Latihan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Latihan</span></button><button data-v="food" aria-label="Nutrisi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.7-3.5 7v3h3.5"/></svg><span>Nutrisi</span></button><button data-v="body" aria-label="Tubuh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M6.5 10.5h11M9 21l3-7 3 7"/></svg><span>Tubuh</span></button><button data-v="dash" aria-label="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Dashboard</span></button><button data-v="ask" aria-label="Tanya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/></svg><span>Tanya</span></button></nav>
@@ -446,7 +465,7 @@ function renderDash(){ens();var H=state.history,today=new Date(),m0=mon(today),w
 ['foto','<div class="c2"><b style="font-weight:500">Foto progres</b><div class="act"><label class="btn2" for="gPhoto" style="display:inline-flex;align-items:center">Tambah foto</label><input type="file" id="gPhoto" accept="image/*" hidden><span class="sm" id="gMsg"></span></div>'
  +(gal.length?'<div class="gal" style="margin-top:10px">'+gal.map(function(p){return '<figure><img data-ph="'+esc(p.id)+'" data-open="'+esc(p.id)+'" alt="Foto progres">'+esc(p.date)+'</figure>'}).join("")+'</div>':'<p class="sm">Foto disimpan di perangkat ini saja, tidak ikut ke Google Sheets.</p>')+'</div>']];
  var ord=state.dorder||[],ks=SEC.map(function(z){return z[0]});ord=ord.filter(function(k){return ks.indexOf(k)>=0});ks.forEach(function(k){if(ord.indexOf(k)<0){if(k==='badge')ord.unshift(k);else ord.push(k)}});var ed=state.dedit;
- dv.innerHTML='<div><span class="pill g">'+last7+' sesi 7 hari terakhir</span><span class="pill">'+H.length+' sesi tersimpan</span></div>'+'<div class="act" style="margin:8px 0"><button class="btn2" id="dSort">'+(ed?'Selesai mengatur':'Atur urutan kartu')+'</button></div>'+ord.map(function(k,i){var z=SEC.filter(function(q){return q[0]===k})[0];if(!z[1])return "";return '<div class="dsec">'+(ed?'<div class="dmv"><button class="btn2" data-mv="'+k+'" data-d="-1"'+(i?'':' disabled')+'>▲</button><button class="btn2" data-mv="'+k+'" data-d="1"'+(i<ord.length-1?'':' disabled')+'>▼</button></div>':'')+z[1]+'</div>'}).join("");
+ dv.innerHTML='<div><span class="pill g">'+last7+' sesi 7 hari terakhir</span><span class="pill">'+H.length+' sesi tersimpan</span></div>'+'<div class="act" style="margin:8px 0"><button class="btn2" id="dSort">'+(ed?'Selesai mengatur':'Atur urutan kartu')+'</button></div>'+ord.map(function(k,i){var z=SEC.filter(function(q){return q[0]===k})[0];if(!z[1])return "";var CL={"badge": "#d98a00", "game": "#0f766e", "sesi": "#2563c9", "vol": "#6d4bd1", "prog": "#0e8a9e", "kal": "#e0661a", "prot": "#2f8f3a", "sup": "#a24bb5", "hl": "#d6455d", "ai": "#7a52d8", "foto": "#5b6b76"};return '<div class="dsec" style="--sc:'+(CL[k]||'#0f766e')+'">'+(ed?'<div class="dmv"><button class="btn2" data-mv="'+k+'" data-d="-1"'+(i?'':' disabled')+'>▲</button><button class="btn2" data-mv="'+k+'" data-d="1"'+(i<ord.length-1?'':' disabled')+'>▼</button></div>':'')+z[1]+'</div>'}).join("");
  fillImgs(dv)}
 dv.addEventListener("change",function(e){if(e.target.id==="dEx"){selEx=e.target.value;renderDash()}
  if(e.target.id==="gPhoto"){var f=e.target.files&&e.target.files[0];if(!f)return;$("gMsg").textContent="Memproses...";shrink(f,1000,function(u){if(!u){$("gMsg").textContent="Foto gagal dibaca";return}var id=uid();pPut(id,u,function(ok){if(ok){state.photos.push({id:id,date:ymd(new Date()),kind:"progres",note:""});persist();renderDash()}else $("gMsg").textContent="Foto tidak bisa disimpan di perangkat ini."})})}});
