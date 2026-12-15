@@ -59,7 +59,7 @@ details.data textarea{width:100%;height:90px;margin:8px 0;border-radius:8px;bord
 details.data button{height:38px;border-radius:8px;border:0.5px solid var(--bd);background:var(--nt);color:var(--tx);font:inherit;padding:0 12px;margin-right:8px}
 .hist div{font-size:13px;padding:6px 0;border-top:0.5px solid var(--bd)}
 
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:0.5px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:0.5px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:2px;height:50px;border:0;background:none;color:var(--tx2);font:inherit;font-size:11px;font-weight:500;border-radius:10px;-webkit-tap-highlight-color:transparent}
 .nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav button.on{color:var(--ac)}.nav button.on svg{stroke-width:2.3}
@@ -98,12 +98,14 @@ body.w{padding-bottom:200px!important}
 #modal img{max-width:100%;max-height:70vh;border-radius:10px}
 #modal button{height:42px;border-radius:10px;border:0;padding:0 18px;font:inherit}
 .chart{margin:0 0 6px}.chart svg{display:block}
-body.noai .nav{grid-template-columns:repeat(3,1fr)}
+body.noai .nav{grid-template-columns:repeat(4,1fr)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.g2 label{font-size:11px;color:var(--tx2);display:block}
+.dl{font-size:12px;color:var(--tx2);margin-left:6px}
 body.noai .nav button[data-v=ask],body.noai #fAi,body.noai .ai{display:none!important}
 </style>
 </head>
 <body>
-<nav class="nav" id="nav" aria-label="Menu utama"><button data-v="work" aria-label="Latihan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Latihan</span></button><button data-v="food" aria-label="Nutrisi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.7-3.5 7v3h3.5"/></svg><span>Nutrisi</span></button><button data-v="dash" aria-label="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Dashboard</span></button><button data-v="ask" aria-label="Tanya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/></svg><span>Tanya</span></button></nav>
+<nav class="nav" id="nav" aria-label="Menu utama"><button data-v="work" aria-label="Latihan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Latihan</span></button><button data-v="food" aria-label="Nutrisi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 3.7-3.5 7v3h3.5"/></svg><span>Nutrisi</span></button><button data-v="body" aria-label="Tubuh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M6.5 10.5h11M9 21l3-7 3 7"/></svg><span>Tubuh</span></button><button data-v="dash" aria-label="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Dashboard</span></button><button data-v="ask" aria-label="Tanya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/></svg><span>Tanya</span></button></nav>
 <div id="vWork">
 <p class="e" id="eyebrow"></p>
 <h1 id="title"></h1>
@@ -117,6 +119,7 @@ body.noai .nav button[data-v=ask],body.noai #fAi,body.noai .ai{display:none!impo
 <div id="list"></div>
 </div>
 <div id="vFood" hidden></div>
+<div id="vBody" hidden></div>
 <div id="vDash" hidden></div>
 <div id="vAsk" hidden></div>
 <div id="modal" hidden></div>
@@ -291,7 +294,7 @@ function flush(done){var c=cfg(),q=state.queue||[];if(!c.url||!c.token){setSync(
 function pull(){var c=cfg();if(!c.url||!c.token||(state.queue&&state.queue.length))return;
  fetch(c.url+(c.url.indexOf("?")<0?"?":"&")+"token="+encodeURIComponent(c.token)).then(function(r){return r.json()}).then(function(j){
   if(j&&j.ts&&j.ts>(state.sts||0)&&j.weights){state.weights=j.weights;if(Array.isArray(j.history))state.history=j.history;state.sts=j.ts;persist();render();setSync("Data terbaru ditarik dari Google Sheets.")}else setSync("Tersinkron ke Google Sheets.")}).catch(function(){setSync("Offline, memakai data perangkat.")})}
-function sync(){flush(function(){if(window.flushDays)flushDays();pull();if(window.pullHealth)pullHealth()})}
+function sync(){flush(function(){if(window.flushDays)flushDays();pull();if(window.pullHealth)pullHealth();if(window.flushBody)flushBody();if(window.pullBody)pullBody()})}
 $("saveSync").addEventListener("click",function(){state.sync={url:$("syncUrl").value.trim(),token:$("syncToken").value.trim()};persist();sync()});
 $("syncNow").addEventListener("click",sync);
 $("syncUrl").value=cfg().url||"";$("syncToken").value=cfg().token||"";
@@ -310,7 +313,7 @@ function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate
 function pd(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
 function addD(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function ens(){var s=state;s.food=s.food||{};s.supp=s.supp||{};s.suppList=s.suppList||JSON.parse(JSON.stringify(DEF));s.fav=s.fav||[];s.photos=s.photos||[];s.dtype=s.dtype||{};s.dayq=s.dayq||{};s.tg=s.tg||{kl:2000,kr:1800,p:130};s.view=s.view||"work";if(!s.fdate)s.fdate=ymd(new Date())}
+function ens(){var s=state;s.food=s.food||{};s.supp=s.supp||{};s.suppList=s.suppList||JSON.parse(JSON.stringify(DEF));s.fav=s.fav||[];s.photos=s.photos||[];s.dtype=s.dtype||{};s.dayq=s.dayq||{};s.tg=s.tg||{kl:2000,kr:1800,p:130};s.view=s.view||"work";s.prof=s.prof||{dob:"1995-07-29",h:173};s.body=s.body||[];s.bodyq=s.bodyq||{};if(!s.fdate)s.fdate=ymd(new Date())}
 ens();state.fdate=ymd(new Date());
 function fmtD(s){try{return pd(s).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"short"})}catch(e){return s}}
 function dayFood(d){return state.food[d]||[]}
@@ -342,10 +345,10 @@ window.flushDays=function(){var c=cfg(),keys=Object.keys(state.dayq||{});if(!c.u
  .catch(function(){fdBusy=false})};
 /* views */
 var pend=null,pendId=null,aiNote='';
-function showView(){ens();if(!state.ai&&state.view==="ask")state.view="work";var v=state.view;document.body.classList.toggle("noai",!state.ai);$("aiTog").checked=!!state.ai;$("toast").style.display="none";document.body.classList.toggle("w",v==="work");["work","food","dash","ask"].forEach(function(x){$("v"+x.charAt(0).toUpperCase()+x.slice(1)).hidden=(x!==v)});
+function showView(){ens();if(!state.ai&&state.view==="ask")state.view="work";var v=state.view;document.body.classList.toggle("noai",!state.ai);$("aiTog").checked=!!state.ai;$("toast").style.display="none";document.body.classList.toggle("w",v==="work");["work","food","body","dash","ask"].forEach(function(x){$("v"+x.charAt(0).toUpperCase()+x.slice(1)).hidden=(x!==v)});
  var b=document.querySelector(".bar");if(b)b.style.display=v==="work"?"flex":"none";
  var nb=$("nav").children;for(var i=0;i<nb.length;i++)nb[i].classList.toggle("on",nb[i].dataset.v===v);
- if(v==="food")renderFood();if(v==="dash")renderDash();if(v==="ask")renderAsk();else window.scrollTo(0,0)}
+ if(v==="food")renderFood();if(v==="body")renderBody();if(v==="dash")renderDash();if(v==="ask")renderAsk();else window.scrollTo(0,0)}
 $("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;state.view=b.dataset.v;persist();showView()});
 /* nutrition */
 var fv=$("vFood");
@@ -453,7 +456,7 @@ function aiErr(j){var e=String(j&&j.error||"");if(e==="no_key")return "Kunci API
 function ctx(){var d=ymd(new Date()),t=tot(d),sp=state.supp[d]||{},days=[];for(var i=6;i>=0;i--){var dd=ymd(addD(new Date(),-i)),tt=tot(dd);days.push({tanggal:dd,kkal:Math.round(tt.k),protein:Math.round(tt.p),suplemen:state.suppList.filter(function(x){return (state.supp[dd]||{})[x.id]}).map(function(x){return x.n})})}
  var b=BRANCHES.filter(function(x){return x.id===state.branch})[0];
  return {tanggal:d,week:state.wk,minggu_deload:isDeload(),tipe_hari:dtype(d),cabang:b?b.n:"",target:{kkal:kt(d),protein_g:state.tg.p},hari_ini:{kkal:Math.round(t.k),protein:r1(t.p),karbo:r1(t.c),lemak:r1(t.f),makanan:dayFood(d).map(function(e){return e.n+" ("+Math.round(e.k)+" kkal)"}),suplemen_diminum:state.suppList.filter(function(x){return sp[x.id]}).map(function(x){return x.n})},
- suplemen_daftar:state.suppList.map(function(x){return x.n+(x.note?" - "+x.note:"")}),tujuh_hari:days,kesehatan_7hari:healthCtx(),
+ suplemen_daftar:state.suppList.map(function(x){return x.n+(x.note?" - "+x.note:"")}),tujuh_hari:days,kesehatan_7hari:healthCtx(),profil:profCtx(),
  sesi_terakhir:state.history.slice(-4).map(function(h){return {tanggal:h.date,hari:h.day,naik_beban:h.up||[],catatan:h.notes||{}}})}}
 $("fAi").onclick=function(){var n=$("fName").value.trim();if(!pend&&!n){$("fMsg").textContent="Isi nama makanan atau lampirkan foto dulu.";return}
  $("fMsg").textContent="AI sedang memperkirakan...";$("fAi").disabled=true;
@@ -503,7 +506,59 @@ function healthCards(){var R=(state.health&&state.health.rows)||[];
 window.pullHealth=function(){var c=cfg();if(!c.url||!c.token)return;fetch(c.url+(c.url.indexOf("?")<0?"?":"&")+"token="+encodeURIComponent(c.token)+"&what=health").then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&Array.isArray(j.rows)){state.health={rows:j.rows,ts:Date.now()};persist();if(state.view==="dash"||state.view==="food")window.render()}}).catch(function(){})};
 setTimeout(function(){window.pullHealth()},800);
 $("aiTog").addEventListener("change",function(e){state.ai=e.target.checked;persist();showView()});
-var r0=window.render;window.render=function(){r0();if(state.view==="food")renderFood();if(state.view==="dash")renderDash();if(state.view==="ask")renderAsk()};
+
+/* Profil dan komposisi tubuh */
+var BF=[["w","Berat","kg"],["bf","Lemak tubuh","%"],["mm","Otot rangka","kg"],["fm","Massa lemak","kg"],["vf","Lemak visceral",""],["bmr","BMR","kkal"],["tbw","Air tubuh","%"]];
+var SRC=["FTL scan","Rumah sakit","Timbangan rumah"];
+function age(){var b=pd(state.prof.dob),n=new Date(),a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a}
+function bsorted(){return state.body.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0})}
+function lastVal(k){var B=bsorted();for(var i=B.length-1;i>=0;i--)if(B[i][k]!=null)return B[i][k];return null}
+function profCtx(){return {umur:age(),tinggi_cm:state.prof.h,berat_kg:lastVal("w"),lemak_persen:lastVal("bf"),otot_rangka_kg:lastVal("mm")}}
+var bvw=$("vBody");
+bvw.innerHTML='<div id="bProf"></div><div id="bLast"></div><div id="bCharts"></div>'
++'<div class="c2"><b style="font-weight:500">Tambah hasil pengukuran</b><div class="g2"><div><label for="bdate">Tanggal</label><input class="fi" type="date" id="bdate"></div><div><label for="bsrc">Sumber</label><select id="bsrc" class="fi" style="margin:0">'+SRC.map(function(x){return "<option>"+x+"</option>"}).join("")+'</select></div>'
++BF.map(function(f){return '<div><label for="b_'+f[0]+'">'+f[1]+(f[2]?" ("+f[2]+")":"")+'</label><input class="fi" id="b_'+f[0]+'" inputmode="decimal"></div>'}).join("")
++'<div style="grid-column:1/-1"><label for="bnote">Catatan</label><input class="fi" id="bnote" placeholder="mis. setelah puasa, pagi hari"></div></div>'
++'<div class="act"><button class="btn2 p" id="bSave">Simpan</button></div><p class="sm" id="bMsg" style="margin:6px 0 0"></p></div>'
++'<div id="bHist"></div>'
++'<details class="sec"><summary>Impor dari JSON</summary><p class="sm" style="margin:8px 0 0">Tempel daftar pengukuran dalam format JSON (misalnya hasil bacaan tangkapan layar scan oleh asisten).</p><textarea class="note" id="bImp" placeholder=\'[{"date":"2026-12-01","src":"FTL scan","w":72,"bf":21}]\'></textarea><div class="act"><button class="btn2" id="bImpGo">Impor</button><span class="sm" id="bImpMsg"></span></div></details>';
+function renderBody(){ens();var P=state.prof,a=age(),w=lastVal("w"),h="";
+ var bmi=w?r1(w/Math.pow(P.h/100,2)):null,bmr=w?Math.round(10*w+6.25*P.h-5*a+5):null;
+ var ph=pd(P.dob).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+ $("bProf").innerHTML='<div class="c2"><b style="font-weight:500">Profil</b><div class="mrow" style="margin-top:6px"><span>Lahir</span><span>'+esc(ph)+' · '+a+' tahun</span></div><div class="mrow"><span>Tinggi</span><span>'+P.h+' cm</span></div>'
+ +(w?'<div class="mrow"><span>Berat terakhir</span><span>'+w+' kg</span></div><div class="mrow"><span>BMI</span><span>'+bmi+'</span></div><div class="mrow"><span>Estimasi BMR (rumus Mifflin-St Jeor)</span><span>'+bmr+' kkal</span></div><div class="mrow"><span>Target protein per kg</span><span>'+r1(state.tg.p/w)+' g/kg</span></div><p class="sm" style="margin:6px 0 0">BMI tidak membedakan otot dan lemak, jadi untuk orang yang berlatih beban lebih akurat melihat lemak tubuh dan massa otot.</p>':'<p class="sm" style="margin:6px 0 0">Isi pengukuran berat di bawah untuk melihat BMI dan estimasi BMR.</p>')
+ +'<details style="margin-top:8px"><summary class="sm">Ubah profil</summary><div class="g2"><div><label for="pDob">Tanggal lahir</label><input class="fi" type="date" id="pDob" value="'+esc(P.dob)+'"></div><div><label for="pH">Tinggi (cm)</label><input class="fi" id="pH" inputmode="decimal" value="'+P.h+'"></div></div></details></div>';
+ var B=bsorted(),lastE=B[B.length-1];
+ if(lastE){var li='';BF.forEach(function(f){if(lastE[f[0]]==null)return;var pv=null;for(var i=B.length-2;i>=0;i--)if(B[i][f[0]]!=null){pv=B[i][f[0]];break}
+   var d=pv!=null?r1(lastE[f[0]]-pv):null;li+='<div class="mrow" style="padding:3px 0"><span>'+f[1]+'</span><span>'+lastE[f[0]]+(f[2]?" "+f[2]:"")+(d!=null?'<span class="dl">'+(d>0?"+":"")+d+'</span>':'')+'</span></div>'});
+  $("bLast").innerHTML='<div class="c2"><b style="font-weight:500">Pengukuran terakhir</b><span class="sm" style="margin-left:8px">'+esc(lastE.date)+' · '+esc(lastE.src||"")+'</span><div style="margin-top:6px">'+li+'</div>'+(lastE.note?'<p class="sm" style="margin:6px 0 0">'+esc(lastE.note)+'</p>':'')+'</div>'}else $("bLast").innerHTML='<div class="c2"><p class="sm" style="margin:0">Belum ada pengukuran. Tambahkan hasil scan FTL atau timbangan di bawah.</p></div>';
+ var cc='';[["w","Berat (kg)"],["bf","Lemak tubuh (%)"],["mm","Otot rangka (kg)"]].forEach(function(f){var pts=B.filter(function(x){return x[f[0]]!=null});
+  if(pts.length>=2)cc+='<div class="c2"><b style="font-weight:500">'+f[1]+'</b><div class="chart">'+line(pts.map(function(x){return x[f[0]]}),pts.map(function(x){return x.date.slice(5).replace("-","/")}),{label:f[1]})+'</div></div>'});
+ $("bCharts").innerHTML=cc;
+ $("bHist").innerHTML=B.length?'<p class="h">RIWAYAT</p><div class="c2" style="padding:2px 12px">'+B.slice().reverse().map(function(x){return '<div class="fe"><div class="tx"><b style="font-weight:500">'+esc(x.date)+'</b> <span class="sm">'+esc(x.src||"")+'</span><br><span class="sm">'+BF.filter(function(f){return x[f[0]]!=null}).map(function(f){return f[1]+" "+x[f[0]]}).join(" · ")+'</span></div><button data-bdel="'+esc(x.date+"|"+(x.src||""))+'" aria-label="Hapus">✕</button></div>'}).join("")+'</div>':"";
+ if(!$("bdate").value)$("bdate").value=ymd(new Date())}
+function bkey(x){return x.date+"|"+(x.src||"")}
+function bUpsert(x){var k=bkey(x);state.body=state.body.filter(function(y){return bkey(y)!==k});state.body.push(x);state.bodyq[k]=x}
+var bTimer=null;function bMark(){persist();clearTimeout(bTimer);bTimer=setTimeout(window.flushBody,1500)}
+$("bSave").onclick=function(){var d=$("bdate").value,x={date:d,src:$("bsrc").value,note:$("bnote").value.trim()},any=false;
+ BF.forEach(function(f){var v=num($("b_"+f[0]).value);x[f[0]]=v;if(v!=null)any=true});
+ if(!d||!any){$("bMsg").textContent="Isi tanggal dan minimal satu angka.";return}
+ bUpsert(x);bMark();BF.forEach(function(f){$("b_"+f[0]).value=""});$("bnote").value="";$("bMsg").textContent="Tersimpan.";renderBody()};
+$("bImpGo").onclick=function(){try{var a=JSON.parse($("bImp").value);if(!Array.isArray(a))throw 0;var n=0;
+ a.forEach(function(o){if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(o.date||""))return;var x={date:o.date,src:String(o.src||"FTL scan"),note:String(o.note||"")},any=false;BF.forEach(function(f){var v=o[f[0]]==null?null:num(o[f[0]]);x[f[0]]=v;if(v!=null)any=true});if(any){bUpsert(x);n++}});
+ bMark();$("bImpMsg").textContent=n+" pengukuran diimpor.";$("bImp").value="";renderBody()}catch(e){$("bImpMsg").textContent="Format JSON tidak valid."}};
+bvw.addEventListener("click",function(e){var b=e.target.closest("[data-bdel]");if(!b)return;var k=b.dataset.bdel;state.body=state.body.filter(function(y){return bkey(y)!==k});delete state.bodyq[k];persist();renderBody()});
+bvw.addEventListener("change",function(e){var t=e.target;if(t.id==="pDob"&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)){state.prof.dob=t.value;persist();renderBody()}
+ if(t.id==="pH"){var v=num(t.value);if(v&&v>100&&v<250){state.prof.h=v;persist();renderBody()}}});
+var bBusy=false;
+window.flushBody=function(){var c=cfg(),ks=Object.keys(state.bodyq||{});if(!c.url||!c.token||!ks.length||bBusy)return;bBusy=true;var sent={};ks.forEach(function(k){sent[k]=JSON.stringify(state.bodyq[k])});
+ fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:c.token,action:"body",rows:ks.map(function(k){return state.bodyq[k]})})})
+ .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;ks.forEach(function(k){if(state.bodyq[k]&&JSON.stringify(state.bodyq[k])===sent[k])delete state.bodyq[k]});persist();bBusy=false})
+ .catch(function(){bBusy=false})};
+window.pullBody=function(){var c=cfg();if(!c.url||!c.token||state.body.length)return;fetch(c.url+(c.url.indexOf("?")<0?"?":"&")+"token="+encodeURIComponent(c.token)+"&what=body").then(function(r){return r.json()}).then(function(j){
+ if(j&&j.ok&&Array.isArray(j.rows)&&j.rows.length&&!state.body.length){state.body=j.rows;persist();if(state.view==="body")renderBody()}}).catch(function(){})};
+setTimeout(function(){window.pullBody()},900);
+var r0=window.render;window.render=function(){r0();if(state.view==="food")renderFood();if(state.view==="dash")renderDash();if(state.view==="body")renderBody();if(state.view==="ask")renderAsk()};
 idbOpen(function(){showView()});
 })();
 </script>

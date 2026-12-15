@@ -55,3 +55,6 @@ Apple Health tidak bisa dibaca langsung oleh app web, jadi datanya dikirim oleh 
 7. Di app, buka **Data dan cadangan → Sinkron sekarang**. Kartu tidur dan kalori muncul di Dashboard, dan kalori terbakar muncul di Nutrisi.
 
 Data tidur dan kalori hari berjalan belum final sampai hari berakhir. Nilai di sheet hanya naik atau tetap, sehingga kiriman ulang tidak menggandakan angka.
+
+## Profil dan komposisi tubuh
+Tab **Tubuh** menyimpan tanggal lahir, tinggi, dan hasil pengukuran (berat, lemak tubuh, otot rangka, massa lemak, lemak visceral, BMR, air tubuh) dari scan FTL, rumah sakit, atau timbangan. Pengukuran dikirim ke sheet **Tubuh** di Google Sheets (satu baris per tanggal dan sumber). Perlu `Code.gs` versi terbaru. Riwayat bisa diimpor sekaligus lewat **Impor dari JSON**.
