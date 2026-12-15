@@ -58,9 +58,48 @@ details.data summary{font-weight:500;cursor:pointer}
 details.data textarea{width:100%;height:90px;margin:8px 0;border-radius:8px;border:0.5px solid var(--bd);background:var(--bg);color:var(--tx);font:12px ui-monospace,monospace;padding:8px}
 details.data button{height:38px;border-radius:8px;border:0.5px solid var(--bd);background:var(--nt);color:var(--tx);font:inherit;padding:0 12px;margin-right:8px}
 .hist div{font-size:13px;padding:6px 0;border-top:0.5px solid var(--bd)}
+
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 14px}
+.nav button{height:42px;border-radius:10px;border:0.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:500}
+.nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+[hidden]{display:none!important}
+.dn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.dn strong{font-weight:500}
+.dn button,.btn2{height:40px;min-width:44px;border-radius:10px;border:0.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;padding:0 12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.seg button{height:38px;border-radius:10px;border:0.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
+.seg button.on{background:var(--bl);color:var(--blt);border-color:var(--blt)}
+.c2{background:var(--card);border:0.5px solid var(--bd);border-radius:12px;padding:12px;margin:0 0 10px}
+.pb{height:8px;border-radius:6px;background:var(--nt);overflow:hidden;margin:4px 0 8px}
+.pb i{display:block;height:100%;background:var(--ac)}.pb i.ok{background:var(--grt)}.pb i.over{background:var(--amt)}
+.mrow{display:flex;justify-content:space-between;font-size:14px}
+.mrow small,.sm{color:var(--tx2);font-size:12px}
+.fi{width:100%;height:40px;border-radius:8px;border:0.5px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;padding:0 8px;min-width:0}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
+.g4 label{font-size:11px;color:var(--tx2)}
+.act{display:flex;gap:8px;align-items:center;margin:8px 0 0;flex-wrap:wrap}
+.act .btn2.p{background:var(--ac);color:#fff;border-color:var(--ac);flex:1}
+.fe{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:0.5px solid var(--bd)}
+.fe .tx{flex:1;min-width:0;font-size:14px}.fe img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--nt)}
+.fe button{height:36px;min-width:36px;border-radius:8px;border:0.5px solid var(--bd);background:var(--nt);color:var(--tx)}
+.chip{display:inline-flex;align-items:center;gap:4px;margin:0 6px 6px 0;font-size:13px;background:var(--nt);border-radius:8px;padding:0 0 0 10px}
+.chip button{height:32px;border:0;background:none;color:var(--tx);font:inherit;padding:0 10px}
+.sp{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:0.5px solid var(--bd)}
+.sp input[type=checkbox]{width:24px;height:24px;margin:2px 0 0;flex:none}
+.sp .tx{flex:1;min-width:0}.sp .fi{height:34px;margin:4px 0 0;font-size:13px}
+.warn{font-size:12px;color:var(--amt);background:var(--am);border-radius:8px;padding:4px 8px;margin:4px 0 0}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--nt)}
+.gal figure{margin:0;font-size:11px;color:var(--tx2)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+#modal img{max-width:100%;max-height:70vh;border-radius:10px}
+#modal button{height:42px;border-radius:10px;border:0;padding:0 18px;font:inherit}
+.chart{margin:0 0 6px}.chart svg{display:block}
 </style>
 </head>
 <body>
+<div class="nav" id="nav"><button data-v="work">Latihan</button><button data-v="food">Nutrisi</button><button data-v="dash">Dashboard</button></div>
+<div id="vWork">
 <p class="e" id="eyebrow"></p>
 <h1 id="title"></h1>
 <label class="sel" for="wk">Minggu</label>
@@ -71,6 +110,10 @@ details.data button{height:38px;border-radius:8px;border:0.5px solid var(--bd);b
 <div id="chips"></div>
 <div class="box"><b id="rulesT"></b><span id="rules"></span></div>
 <div id="list"></div>
+</div>
+<div id="vFood" hidden></div>
+<div id="vDash" hidden></div>
+<div id="modal" hidden></div>
 
 <details class="data"><summary>Data dan cadangan</summary>
 <p style="font-size:13px;color:var(--tx2);margin:8px 0 0" id="store"></p>
@@ -241,7 +284,7 @@ function flush(done){var c=cfg(),q=state.queue||[];if(!c.url||!c.token){setSync(
 function pull(){var c=cfg();if(!c.url||!c.token||(state.queue&&state.queue.length))return;
  fetch(c.url+(c.url.indexOf("?")<0?"?":"&")+"token="+encodeURIComponent(c.token)).then(function(r){return r.json()}).then(function(j){
   if(j&&j.ts&&j.ts>(state.sts||0)&&j.weights){state.weights=j.weights;if(Array.isArray(j.history))state.history=j.history;state.sts=j.ts;persist();render();setSync("Data terbaru ditarik dari Google Sheets.")}else setSync("Tersinkron ke Google Sheets.")}).catch(function(){setSync("Offline, memakai data perangkat.")})}
-function sync(){flush(pull)}
+function sync(){flush(function(){if(window.flushDays)flushDays();pull()})}
 $("saveSync").addEventListener("click",function(){state.sync={url:$("syncUrl").value.trim(),token:$("syncToken").value.trim()};persist();sync()});
 $("syncNow").addEventListener("click",sync);
 $("syncUrl").value=cfg().url||"";$("syncToken").value=cfg().token||"";
@@ -249,6 +292,151 @@ sync();
 document.addEventListener("visibilitychange",function(){if(!document.hidden){if(timerEnd>Date.now()){$("timer").textContent=fmt(timerEnd-Date.now())}sync()}});
 window.addEventListener("online",sync);
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+<script>
+(function(){
+var DEF=[{id:"fo",n:"Fish oil",dose:"",note:""},{id:"d3k2",n:"Vitamin D3 + K2",dose:"",note:""},
+{id:"cr",n:"Creatine",dose:"",note:"Ditahan dulu sampai dokter mengizinkan (kreatinin 1,2).",hold:true},
+{id:"zn",n:"Zinc",dose:"",note:""},{id:"bt",n:"Biotin",dose:"",note:"Hentikan beberapa hari sebelum cek lab. Tanyakan lamanya ke dokter atau lab."}];
+function pad(n){return ("0"+n).slice(-2)}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function pd(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
+function addD(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function ens(){var s=state;s.food=s.food||{};s.supp=s.supp||{};s.suppList=s.suppList||JSON.parse(JSON.stringify(DEF));s.fav=s.fav||[];s.photos=s.photos||[];s.dtype=s.dtype||{};s.dayq=s.dayq||{};s.tg=s.tg||{kl:2000,kr:1800,p:130};s.view=s.view||"work";if(!s.fdate)s.fdate=ymd(new Date())}
+ens();state.fdate=ymd(new Date());
+function fmtD(s){try{return pd(s).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"short"})}catch(e){return s}}
+function dayFood(d){return state.food[d]||[]}
+function tot(d){var t={k:0,p:0,c:0,f:0};dayFood(d).forEach(function(e){t.k+=+e.k||0;t.p+=+e.p||0;t.c+=+e.c||0;t.f+=+e.f||0});return t}
+function dtype(d){if(state.dtype[d])return state.dtype[d];return state.history.some(function(h){return h.date===d})?"latihan":"istirahat"}
+function kt(d){return dtype(d)==="latihan"?state.tg.kl:state.tg.kr}
+function r1(n){return Math.round(n*10)/10}
+function bar(v,max){var p=max>0?Math.min(100,Math.round(v/max*100)):0;var c=v>max*1.1?"over":(v>=max*0.95?"ok":"");return '<div class="pb"><i class="'+c+'" style="width:'+p+'%"></i></div>'}
+/* IndexedDB photos */
+var idb=null;
+function idbOpen(cb){try{var q=indexedDB.open("gymlog",1);q.onupgradeneeded=function(){q.result.createObjectStore("photos",{keyPath:"id"})};q.onsuccess=function(){idb=q.result;cb()};q.onerror=function(){cb()}}catch(e){cb()}}
+function pPut(id,data,cb){if(!idb){cb(false);return}try{var t=idb.transaction("photos","readwrite");t.objectStore("photos").put({id:id,d:data});t.oncomplete=function(){cb(true)};t.onerror=function(){cb(false)}}catch(e){cb(false)}}
+function pGet(id,cb){if(!idb){cb(null);return}try{var q=idb.transaction("photos").objectStore("photos").get(id);q.onsuccess=function(){cb(q.result?q.result.d:null)};q.onerror=function(){cb(null)}}catch(e){cb(null)}}
+function pDel(id){state.photos=state.photos.filter(function(p){return p.id!==id});if(!idb)return;try{idb.transaction("photos","readwrite").objectStore("photos").delete(id)}catch(e){}}
+function shrink(file,max,cb){var img=new Image(),u=URL.createObjectURL(file);img.onload=function(){var s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL("image/jpeg",0.72))};img.onerror=function(){URL.revokeObjectURL(u);cb(null)};img.src=u}
+function fillImgs(root){var im=root.querySelectorAll("img[data-ph]");for(var i=0;i<im.length;i++)(function(el){pGet(el.getAttribute("data-ph"),function(d){if(d)el.src=d;else el.alt="Foto tidak ada di perangkat ini"})})(im[i])}
+function openPhoto(id){var m=$("modal");m.hidden=false;m.innerHTML='<img alt="Foto"><div><button id="mDel" style="background:var(--rd);color:var(--rdt)">Hapus foto</button> <button id="mX">Tutup</button></div>';
+ pGet(id,function(d){if(d)m.querySelector("img").src=d});
+ $("mX").onclick=function(){m.hidden=true};
+ $("mDel").onclick=function(){Object.keys(state.food).forEach(function(k){state.food[k].forEach(function(e){if(e.ph===id)e.ph=null})});pDel(id);persist();m.hidden=true;showView()}}
+/* sync day summaries */
+function dayPayload(d){var t=tot(d),sp=state.supp[d]||{};return {date:d,tipe:dtype(d),kcal:Math.round(t.k),p:r1(t.p),c:r1(t.c),f:r1(t.f),supp:state.suppList.filter(function(x){return sp[x.id]}).map(function(x){return x.n}).join(", "),items:dayFood(d).map(function(e){return e.n+" ("+Math.round(e.k)+" kkal, P"+r1(e.p)+")"}).join("; ")}}
+var fdTimer=null,fdBusy=false;
+function markDay(d){state.dayq[d]=dayPayload(d);persist();clearTimeout(fdTimer);fdTimer=setTimeout(window.flushDays,1500)}
+window.flushDays=function(){var c=cfg(),keys=Object.keys(state.dayq||{});if(!c.url||!c.token||!keys.length||fdBusy)return;fdBusy=true;
+ var sent={};keys.forEach(function(k){sent[k]=JSON.stringify(state.dayq[k])});
+ fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:c.token,action:"days",days:keys.map(function(k){return state.dayq[k]})})})
+ .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;keys.forEach(function(k){if(state.dayq[k]&&JSON.stringify(state.dayq[k])===sent[k])delete state.dayq[k]});persist();fdBusy=false;setSync("Tersinkron ke Google Sheets.")})
+ .catch(function(){fdBusy=false})};
+/* views */
+var pend=null,pendId=null;
+function showView(){ens();var v=state.view;$("toast").style.display="none";["work","food","dash"].forEach(function(x){$("v"+x.charAt(0).toUpperCase()+x.slice(1)).hidden=(x!==v)});
+ var b=document.querySelector(".bar");if(b)b.style.display=v==="work"?"flex":"none";
+ var nb=$("nav").children;for(var i=0;i<nb.length;i++)nb[i].classList.toggle("on",nb[i].dataset.v===v);
+ if(v==="food")renderFood();if(v==="dash")renderDash();window.scrollTo(0,0)}
+$("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;state.view=b.dataset.v;persist();showView()});
+/* nutrition */
+var fv=$("vFood");
+fv.innerHTML='<div class="dn"><button id="fPrev" aria-label="Hari sebelumnya">‹</button><strong id="fDate"></strong><button id="fNext" aria-label="Hari berikutnya">›</button></div>'
++'<div class="seg" id="fType"><button data-t="latihan">Hari latihan</button><button data-t="istirahat">Hari istirahat</button></div>'
++'<div id="fSum"></div>'
++'<div class="box"><b>Panduan harian (dari hasil MCU)</b>Gula tambahan rendah, purin rendah, telur maksimal 1-2 per hari, protein minimal 120 g. Panduan umum, konfirmasi ke dokter gizi-mu.</div>'
++'<div class="c2"><b style="font-weight:500">Tambah makanan</b>'
++'<input class="fi" id="fName" placeholder="Nama makanan, mis. nasi ayam" style="margin:8px 0 0">'
++'<div class="g4"><div><label for="fK">Kkal</label><input class="fi" id="fK" inputmode="decimal"></div><div><label for="fP">Protein g</label><input class="fi" id="fP" inputmode="decimal"></div><div><label for="fC">Karbo g</label><input class="fi" id="fC" inputmode="decimal"></div><div><label for="fF">Lemak g</label><input class="fi" id="fF" inputmode="decimal"></div></div>'
++'<div class="act"><label class="btn2" for="fPhoto" style="display:inline-flex;align-items:center">Foto</label><input type="file" id="fPhoto" accept="image/*" hidden><span class="sm" id="fPh"></span><button class="btn2 p" id="fAdd">Tambah</button></div>'
++'<p class="sm" id="fMsg" style="margin:6px 0 0"></p><div id="fFav" style="margin-top:8px"></div></div>'
++'<div id="fList"></div>'
++'<p class="h">SUPLEMEN</p><div class="c2" id="fSupp"></div>'
++'<details class="sec"><summary>Target dan kelola suplemen</summary>'
++'<div class="g4" style="grid-template-columns:repeat(3,1fr)"><div><label for="tKl">Kkal latihan</label><input class="fi" id="tKl" inputmode="numeric"></div><div><label for="tKr">Kkal istirahat</label><input class="fi" id="tKr" inputmode="numeric"></div><div><label for="tP">Protein g</label><input class="fi" id="tP" inputmode="numeric"></div></div>'
++'<div class="act"><input class="fi" id="sName" placeholder="Nama suplemen baru" style="flex:1"><button class="btn2" id="sAdd">Tambah</button></div><div id="sMan" style="margin-top:8px"></div></details>';
+function renderFood(){ens();var d=state.fdate,t=tot(d),ty=dtype(d),K=kt(d),P=state.tg.p;
+ $("fDate").textContent=fmtD(d)+(d===ymd(new Date())?" · hari ini":"");
+ var tb=$("fType").children;for(var i=0;i<tb.length;i++)tb[i].classList.toggle("on",tb[i].dataset.t===ty);
+ var remK=Math.round(K-t.k),remP=Math.round(P-t.p);
+ $("fSum").innerHTML='<div class="c2"><div class="mrow"><span>Kalori</span><span>'+Math.round(t.k)+' / '+K+' kkal</span></div>'+bar(t.k,K)
+ +'<div class="mrow"><span>Protein</span><span>'+r1(t.p)+' / '+P+' g</span></div>'+bar(t.p,P)
+ +'<div class="mrow sm"><span>Karbo '+r1(t.c)+' g</span><span>Lemak '+r1(t.f)+' g</span></div>'
+ +'<p class="sm" style="margin:8px 0 0">'+(remK>=0?'Sisa '+remK+' kkal':'Lebih '+(-remK)+' kkal')+' · '+(remP>0?'protein kurang '+remP+' g':'target protein tercapai')+'</p></div>';
+ var h='';dayFood(d).forEach(function(e){h+='<div class="fe">'+(e.ph?'<img data-ph="'+esc(e.ph)+'" alt="Foto makanan" data-open="'+esc(e.ph)+'">':'')+'<div class="tx"><b style="font-weight:500">'+esc(e.n)+'</b><br><span class="sm">'+esc(e.t||"")+' · '+Math.round(e.k)+' kkal · P '+r1(e.p)+' · K '+r1(e.c)+' · L '+r1(e.f)+'</span></div><button data-fav="'+e.id+'" aria-label="Simpan favorit">★</button><button data-del="'+e.id+'" aria-label="Hapus">✕</button></div>'});
+ $("fList").innerHTML=h?'<div class="c2" style="padding:2px 12px">'+h+'</div>':'<p class="sm">Belum ada makanan dicatat hari ini.</p>';
+ $("fFav").innerHTML=state.fav.length?'<span class="sm" style="display:block;margin:0 0 4px">Favorit (ketuk untuk menambah)</span>'+state.fav.map(function(f){return '<span class="chip"><button data-addfav="'+f.id+'">'+esc(f.n)+' · '+Math.round(f.k)+'</button><button data-rmfav="'+f.id+'" aria-label="Hapus favorit">✕</button></span>'}).join(""):'';
+ var sp=state.supp[d]||{};
+ $("fSupp").innerHTML=state.suppList.map(function(x){return '<div class="sp" style="'+(x===state.suppList[0]?'border-top:0;padding-top:0':'')+'"><input type="checkbox" data-sp="'+x.id+'"'+(sp[x.id]?" checked":"")+' aria-label="'+esc(x.n)+'"><div class="tx"><b style="font-weight:500">'+esc(x.n)+'</b>'+(x.note?'<div class="warn">'+esc(x.note)+'</div>':'')+'<input class="fi" data-dose="'+x.id+'" placeholder="Dosis dan waktu (isi sendiri)" value="'+esc(x.dose)+'"></div></div>'}).join("");
+ $("tKl").value=state.tg.kl;$("tKr").value=state.tg.kr;$("tP").value=state.tg.p;
+ $("sMan").innerHTML=state.suppList.map(function(x){return '<span class="chip">'+esc(x.n)+'<button data-rms="'+x.id+'" aria-label="Hapus">✕</button></span>'}).join("");
+ fillImgs($("fList"))}
+$("fPrev").onclick=function(){state.fdate=ymd(addD(pd(state.fdate),-1));renderFood()};
+$("fNext").onclick=function(){state.fdate=ymd(addD(pd(state.fdate),1));renderFood()};
+$("fType").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;state.dtype[state.fdate]=b.dataset.t;markDay(state.fdate);renderFood()});
+$("fPhoto").addEventListener("change",function(e){var f=e.target.files&&e.target.files[0];if(!f)return;$("fPh").textContent="Memproses foto...";shrink(f,900,function(u){if(u){pend=u;pendId=uid();$("fPh").textContent="Foto terlampir"}else{pend=null;$("fPh").textContent="Foto gagal dibaca"}})});
+function addEntry(o){var d=state.fdate,n=new Date();(state.food[d]=state.food[d]||[]).push({id:uid(),t:pad(n.getHours())+":"+pad(n.getMinutes()),n:o.n,k:o.k,p:o.p,c:o.c,f:o.f,ph:o.ph||null});markDay(d)}
+$("fAdd").onclick=function(){var n=$("fName").value.trim(),k=num($("fK").value);if(!n||k==null){$("fMsg").textContent="Isi nama makanan dan kalori.";return}
+ $("fMsg").textContent="";var o={n:n,k:k,p:num($("fP").value)||0,c:num($("fC").value)||0,f:num($("fF").value)||0};
+ function done(){addEntry(o);["fName","fK","fP","fC","fF"].forEach(function(i){$(i).value=""});$("fPh").textContent="";pend=null;pendId=null;$("fPhoto").value="";renderFood()}
+ if(pend){pPut(pendId,pend,function(ok){if(ok){o.ph=pendId;state.photos.push({id:pendId,date:state.fdate,kind:"makanan",note:n})}else $("fMsg").textContent="Foto tidak bisa disimpan di perangkat ini, makanan dicatat tanpa foto.";done()})}else done()};
+$("vFood").addEventListener("click",function(e){var t=e.target,b;
+ if((b=t.closest("[data-del]"))){var id=b.dataset.del,d=state.fdate,x=dayFood(d).filter(function(e2){return e2.id===id})[0];if(x&&x.ph)pDel(x.ph);state.food[d]=dayFood(d).filter(function(e2){return e2.id!==id});markDay(d);renderFood();return}
+ if((b=t.closest("[data-fav]"))){var x2=dayFood(state.fdate).filter(function(e2){return e2.id===b.dataset.fav})[0];if(x2&&!state.fav.some(function(f){return f.n===x2.n&&f.k===x2.k})){state.fav.push({id:uid(),n:x2.n,k:x2.k,p:x2.p,c:x2.c,f:x2.f});persist();renderFood()}return}
+ if((b=t.closest("[data-addfav]"))){var f=state.fav.filter(function(z){return z.id===b.dataset.addfav})[0];if(f){addEntry(f);renderFood()}return}
+ if((b=t.closest("[data-rmfav]"))){state.fav=state.fav.filter(function(z){return z.id!==b.dataset.rmfav});persist();renderFood();return}
+ if((b=t.closest("[data-rms]"))){state.suppList=state.suppList.filter(function(z){return z.id!==b.dataset.rms});persist();markDay(state.fdate);renderFood();return}
+ if((b=t.closest("[data-open]"))){openPhoto(b.dataset.open)}});
+$("vFood").addEventListener("change",function(e){var t=e.target;
+ if(t.dataset.sp){var s=(state.supp[state.fdate]=state.supp[state.fdate]||{});s[t.dataset.sp]=t.checked;markDay(state.fdate);return}
+ if(t.dataset.dose){state.suppList.forEach(function(x){if(x.id===t.dataset.dose)x.dose=t.value});persist();return}
+ var m={tKl:"kl",tKr:"kr",tP:"p"}[t.id];if(m){var v=num(t.value);if(v!=null&&v>0){state.tg[m]=v;persist();renderFood()}}});
+$("sAdd").onclick=function(){var n=$("sName").value.trim();if(!n)return;state.suppList.push({id:uid(),n:n,dose:"",note:""});$("sName").value="";persist();renderFood()};
+/* dashboard */
+var NAMES={};PROGRAM.days.forEach(function(dy){dy.ex.forEach(function(x){NAMES[x.id]=x.n})});
+function bars(vals,labels,o){o=o||{};var W=320,H=130,pl=30,pb=18,pt=10,n=vals.length,mx=Math.max.apply(null,vals.concat(o.targets||[],[1])),bw=(W-pl)/n;
+ var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(o.label||"")+'" style="font-family:inherit">';
+ s+='<line x1="'+pl+'" x2="'+W+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" stroke="var(--bd)"/><text x="0" y="'+(pt+3)+'" font-size="9" fill="var(--tx2)">'+Math.round(mx)+'</text>';
+ vals.forEach(function(v,i){var h=(H-pb-pt)*v/mx,x=pl+i*bw+bw*0.15;s+='<rect x="'+x.toFixed(1)+'" y="'+(H-pb-h).toFixed(1)+'" width="'+(bw*0.7).toFixed(1)+'" height="'+Math.max(h,0).toFixed(1)+'" rx="2" fill="var(--ac)"/>';
+  if(o.targets){var ty=H-pb-(H-pb-pt)*o.targets[i]/mx;s+='<line x1="'+x.toFixed(1)+'" x2="'+(x+bw*0.7).toFixed(1)+'" y1="'+ty.toFixed(1)+'" y2="'+ty.toFixed(1)+'" stroke="var(--grt)" stroke-width="2"/>'}
+  if(labels[i]!=null)s+='<text x="'+(x+bw*0.35).toFixed(1)+'" y="'+(H-5)+'" font-size="8" text-anchor="middle" fill="var(--tx2)">'+labels[i]+'</text>'});
+ return s+'</svg>'}
+function line(vals,labels,o){var W=320,H=130,pl=34,pb=18,pt=10,n=vals.length,mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);if(mx===mn){mx+=1;mn-=1}
+ function X(i){return pl+(n===1?(W-pl)/2:i*(W-pl-8)/(n-1))}function Y(v){return H-pb-(H-pb-pt)*(v-mn)/(mx-mn)}
+ var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(o.label||"")+'"><line x1="'+pl+'" x2="'+W+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" stroke="var(--bd)"/>'
+ +'<text x="0" y="'+(pt+3)+'" font-size="9" fill="var(--tx2)">'+mx+'</text><text x="0" y="'+(H-pb)+'" font-size="9" fill="var(--tx2)">'+mn+'</text>'
+ +'<polyline fill="none" stroke="var(--ac)" stroke-width="2" points="'+vals.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1)}).join(" ")+'"/>';
+ vals.forEach(function(v,i){s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3" fill="var(--ac)"/>';if(n<=10||i%Math.ceil(n/8)===0)s+='<text x="'+X(i).toFixed(1)+'" y="'+(H-5)+'" font-size="8" text-anchor="middle" fill="var(--tx2)">'+labels[i]+'</text>'});
+ return s+'</svg>'}
+function mon(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+var dv=$("vDash"),selEx=null;
+function renderDash(){ens();var H=state.history,today=new Date(),m0=mon(today),wk=[],cnt=[],vol=[],lbl=[];
+ for(var i=7;i>=0;i--){var a=addD(m0,-7*i),b=addD(a,7),c=0,v=0;H.forEach(function(h){var d=pd(h.date);if(d>=a&&d<b){c++;Object.keys(h.sets||{}).forEach(function(id){h.sets[id].forEach(function(s){if(s.w!=null)v+=s.w*s.r})})}});cnt.push(c);vol.push(Math.round(v));lbl.push(a.getDate()+"/"+(a.getMonth()+1))}
+ var last7=H.filter(function(h){return pd(h.date)>=addD(today,-6)}).length;
+ var freq={};H.forEach(function(h){Object.keys(h.sets||{}).forEach(function(id){if(h.sets[id].some(function(s){return s.w!=null}))freq[id]=(freq[id]||0)+1})});
+ var ids=Object.keys(freq).sort(function(a,b){return freq[b]-freq[a]});if(!selEx||!freq[selEx])selEx=ids[0]||null;
+ var pts=[],pl=[];if(selEx)H.forEach(function(h){var s=h.sets&&h.sets[selEx];if(s){var w=Math.max.apply(null,s.map(function(z){return z.w||0}));pts.push(w);pl.push(h.date.slice(5).replace("-","/"))}});
+ var k=[],kl=[],kt2=[],pr=[],pt=[];for(var j=13;j>=0;j--){var dd=ymd(addD(today,-j)),t=tot(dd);k.push(Math.round(t.k));pr.push(Math.round(t.p));kt2.push(kt(dd));pt.push(state.tg.p);kl.push(addD(today,-j).getDate())}
+ var hasF=k.some(function(x){return x>0});
+ var spRows=state.suppList.map(function(x){var c=0;for(var q=0;q<14;q++){var s=state.supp[ymd(addD(today,-q))];if(s&&s[x.id])c++}return '<div class="mrow" style="padding:4px 0"><span>'+esc(x.n)+'</span><span class="sm">'+c+' / 14 hari</span></div>'}).join("");
+ var gal=state.photos.filter(function(p){return p.kind==="progres"}).sort(function(a,b){return a.date<b.date?1:-1});
+ dv.innerHTML='<div><span class="pill g">'+last7+' sesi 7 hari terakhir</span><span class="pill">'+H.length+' sesi tersimpan</span></div>'
+ +'<div class="c2"><b style="font-weight:500">Sesi per minggu</b><div class="chart">'+bars(cnt,lbl,{label:"Sesi per minggu"})+'</div></div>'
+ +'<div class="c2"><b style="font-weight:500">Volume per minggu (kg × reps)</b><div class="chart">'+bars(vol,lbl,{label:"Volume per minggu"})+'</div></div>'
+ +'<div class="c2"><b style="font-weight:500">Progres beban</b>'+(selEx?'<select id="dEx" style="margin:8px 0">'+ids.map(function(id){return '<option value="'+id+'"'+(id===selEx?" selected":"")+'>'+esc(NAMES[id]||id)+'</option>'}).join("")+'</select><div class="chart">'+line(pts,pl,{label:"Beban tertinggi per sesi"})+'</div><p class="sm" style="margin:0">Beban tertinggi per sesi (kg)</p>':'<p class="sm">Belum ada sesi dengan beban tercatat.</p>')+'</div>'
+ +'<div class="c2"><b style="font-weight:500">Kalori 14 hari</b>'+(hasF?'<div class="chart">'+bars(k,kl,{label:"Kalori harian",targets:kt2})+'</div><p class="sm" style="margin:0">Garis hijau = target hari itu</p>':'<p class="sm">Belum ada data nutrisi.</p>')+'</div>'
+ +'<div class="c2"><b style="font-weight:500">Protein 14 hari (g)</b>'+(hasF?'<div class="chart">'+bars(pr,kl,{label:"Protein harian",targets:pt})+'</div>':'<p class="sm">Belum ada data nutrisi.</p>')+'</div>'
+ +'<div class="c2"><b style="font-weight:500">Suplemen 14 hari terakhir</b><div style="margin-top:6px">'+spRows+'</div></div>'
+ +'<div class="c2"><b style="font-weight:500">Foto progres</b><div class="act"><label class="btn2" for="gPhoto" style="display:inline-flex;align-items:center">Tambah foto</label><input type="file" id="gPhoto" accept="image/*" hidden><span class="sm" id="gMsg"></span></div>'
+ +(gal.length?'<div class="gal" style="margin-top:10px">'+gal.map(function(p){return '<figure><img data-ph="'+esc(p.id)+'" data-open="'+esc(p.id)+'" alt="Foto progres">'+esc(p.date)+'</figure>'}).join("")+'</div>':'<p class="sm">Foto disimpan di perangkat ini saja, tidak ikut ke Google Sheets.</p>')+'</div>';
+ fillImgs(dv)}
+dv.addEventListener("change",function(e){if(e.target.id==="dEx"){selEx=e.target.value;renderDash()}
+ if(e.target.id==="gPhoto"){var f=e.target.files&&e.target.files[0];if(!f)return;$("gMsg").textContent="Memproses...";shrink(f,1000,function(u){if(!u){$("gMsg").textContent="Foto gagal dibaca";return}var id=uid();pPut(id,u,function(ok){if(ok){state.photos.push({id:id,date:ymd(new Date()),kind:"progres",note:""});persist();renderDash()}else $("gMsg").textContent="Foto tidak bisa disimpan di perangkat ini."})})}});
+dv.addEventListener("click",function(e){var b=e.target.closest("[data-open]");if(b)openPhoto(b.dataset.open)});
+var r0=window.render;window.render=function(){r0();if(state.view==="food")renderFood();if(state.view==="dash")renderDash()};
+idbOpen(function(){showView()});
+})();
 </script>
 </body>
 </html>

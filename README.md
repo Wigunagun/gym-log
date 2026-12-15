@@ -32,3 +32,6 @@ Catatan keamanan: URL dan token berfungsi seperti kata sandi. Jangan dibagikan a
 
 ## Memperbarui app
 Ganti `index.html` di GitHub. Buka app dua kali (versi baru dimuat pada pembukaan kedua).
+
+## Nutrisi dan suplemen di Google Sheets
+Ringkasan harian (kalori, protein, karbo, lemak, suplemen yang diminum, daftar makanan) dikirim ke sheet "Nutrisi", satu baris per tanggal. Agar ini jalan, `Code.gs` di Apps Script harus versi terbaru (ada fungsi `days_`), lalu **Deploy → Manage deployments → Edit → Version: New version → Deploy**. Foto hanya disimpan di perangkat dan tidak ikut dikirim.
