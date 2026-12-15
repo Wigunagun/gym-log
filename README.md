@@ -35,3 +35,11 @@ Ganti `index.html` di GitHub. Buka app dua kali (versi baru dimuat pada pembukaa
 
 ## Nutrisi dan suplemen di Google Sheets
 Ringkasan harian (kalori, protein, karbo, lemak, suplemen yang diminum, daftar makanan) dikirim ke sheet "Nutrisi", satu baris per tanggal. Agar ini jalan, `Code.gs` di Apps Script harus versi terbaru (ada fungsi `days_`), lalu **Deploy → Manage deployments → Edit → Version: New version → Deploy**. Foto hanya disimpan di perangkat dan tidak ikut dikirim.
+
+## Fitur AI (opsional)
+Estimasi kalori dari foto atau teks, ringkasan di dashboard, dan chat tanya jawab memakai API Anthropic lewat Apps Script. Kunci API tidak pernah ada di app atau di GitHub.
+1. Buat API key di console.anthropic.com (biaya dibayar per pemakaian, terpisah dari langganan Claude).
+2. Di Apps Script: **Project Settings (ikon roda gigi) → Script properties → Add script property**. Nama: `ANTHROPIC_KEY`, nilai: API key-mu.
+3. Pakai `Code.gs` versi terbaru, deploy **New version**.
+4. Batas pemakaian harian diatur oleh `DAILY_LIMIT` di `Code.gs` (bawaan 80 panggilan per hari).
+Data yang dikirim ke AI: foto atau nama makanan, ringkasan asupan dan latihan beberapa hari terakhir, dan pertanyaanmu. Jawaban AI hanya perkiraan dan panduan umum, bukan diagnosis.

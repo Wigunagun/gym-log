@@ -47,7 +47,7 @@ details.sec summary{font-weight:500;cursor:pointer}
 .set.done button{background:var(--gr);color:var(--grt);border-color:var(--grt)}
 .set.low input.r{border-color:var(--amt);background:var(--am)}
 .lbl{display:grid;grid-template-columns:44px 1fr 1fr 48px;gap:8px;font-size:11px;color:var(--tx2);text-align:center;margin:0 0 3px}
-.note{width:100%;min-height:52px;margin:6px 0 0;border-radius:8px;border:0.5px solid var(--bd);background:var(--bg);color:var(--tx);font:13px/1.4 inherit;padding:8px;resize:vertical}
+.note{width:100%;min-height:52px;margin:6px 0 0;border-radius:8px;border:0.5px solid var(--bd);background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,sans-serif;padding:8px;resize:vertical}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:0.5px solid var(--bd);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center}
 .timer{font:500 22px ui-monospace,monospace;min-width:72px}
 .bar button{height:42px;border-radius:10px;border:0.5px solid var(--bd);background:var(--nt);color:var(--tx);font:inherit;padding:0 14px}
@@ -59,7 +59,7 @@ details.data textarea{width:100%;height:90px;margin:8px 0;border-radius:8px;bord
 details.data button{height:38px;border-radius:8px;border:0.5px solid var(--bd);background:var(--nt);color:var(--tx);font:inherit;padding:0 12px;margin-right:8px}
 .hist div{font-size:13px;padding:6px 0;border-top:0.5px solid var(--bd)}
 
-.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 14px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}
 .nav button{height:42px;border-radius:10px;border:0.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:500}
 .nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 [hidden]{display:none!important}
@@ -98,7 +98,7 @@ details.data button{height:38px;border-radius:8px;border:0.5px solid var(--bd);b
 </style>
 </head>
 <body>
-<div class="nav" id="nav"><button data-v="work">Latihan</button><button data-v="food">Nutrisi</button><button data-v="dash">Dashboard</button></div>
+<div class="nav" id="nav"><button data-v="work">Latihan</button><button data-v="food">Nutrisi</button><button data-v="dash">Dashboard</button><button data-v="ask">Tanya</button></div>
 <div id="vWork">
 <p class="e" id="eyebrow"></p>
 <h1 id="title"></h1>
@@ -113,6 +113,7 @@ details.data button{height:38px;border-radius:8px;border:0.5px solid var(--bd);b
 </div>
 <div id="vFood" hidden></div>
 <div id="vDash" hidden></div>
+<div id="vAsk" hidden></div>
 <div id="modal" hidden></div>
 
 <details class="data"><summary>Data dan cadangan</summary>
@@ -334,11 +335,11 @@ window.flushDays=function(){var c=cfg(),keys=Object.keys(state.dayq||{});if(!c.u
  .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;keys.forEach(function(k){if(state.dayq[k]&&JSON.stringify(state.dayq[k])===sent[k])delete state.dayq[k]});persist();fdBusy=false;setSync("Tersinkron ke Google Sheets.")})
  .catch(function(){fdBusy=false})};
 /* views */
-var pend=null,pendId=null;
-function showView(){ens();var v=state.view;$("toast").style.display="none";["work","food","dash"].forEach(function(x){$("v"+x.charAt(0).toUpperCase()+x.slice(1)).hidden=(x!==v)});
+var pend=null,pendId=null,aiNote='';
+function showView(){ens();var v=state.view;$("toast").style.display="none";["work","food","dash","ask"].forEach(function(x){$("v"+x.charAt(0).toUpperCase()+x.slice(1)).hidden=(x!==v)});
  var b=document.querySelector(".bar");if(b)b.style.display=v==="work"?"flex":"none";
  var nb=$("nav").children;for(var i=0;i<nb.length;i++)nb[i].classList.toggle("on",nb[i].dataset.v===v);
- if(v==="food")renderFood();if(v==="dash")renderDash();window.scrollTo(0,0)}
+ if(v==="food")renderFood();if(v==="dash")renderDash();if(v==="ask")renderAsk();else window.scrollTo(0,0)}
 $("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;state.view=b.dataset.v;persist();showView()});
 /* nutrition */
 var fv=$("vFood");
@@ -349,7 +350,7 @@ fv.innerHTML='<div class="dn"><button id="fPrev" aria-label="Hari sebelumnya">�
 +'<div class="c2"><b style="font-weight:500">Tambah makanan</b>'
 +'<input class="fi" id="fName" placeholder="Nama makanan, mis. nasi ayam" style="margin:8px 0 0">'
 +'<div class="g4"><div><label for="fK">Kkal</label><input class="fi" id="fK" inputmode="decimal"></div><div><label for="fP">Protein g</label><input class="fi" id="fP" inputmode="decimal"></div><div><label for="fC">Karbo g</label><input class="fi" id="fC" inputmode="decimal"></div><div><label for="fF">Lemak g</label><input class="fi" id="fF" inputmode="decimal"></div></div>'
-+'<div class="act"><label class="btn2" for="fPhoto" style="display:inline-flex;align-items:center">Foto</label><input type="file" id="fPhoto" accept="image/*" hidden><span class="sm" id="fPh"></span><button class="btn2 p" id="fAdd">Tambah</button></div>'
++'<div class="act"><label class="btn2" for="fPhoto" style="display:inline-flex;align-items:center">Foto</label><input type="file" id="fPhoto" accept="image/*" hidden><span class="sm" id="fPh"></span><button class="btn2" id="fAi">Estimasi AI</button><button class="btn2 p" id="fAdd">Tambah</button></div>'
 +'<p class="sm" id="fMsg" style="margin:6px 0 0"></p><div id="fFav" style="margin-top:8px"></div></div>'
 +'<div id="fList"></div>'
 +'<p class="h">SUPLEMEN</p><div class="c2" id="fSupp"></div>'
@@ -364,7 +365,7 @@ function renderFood(){ens();var d=state.fdate,t=tot(d),ty=dtype(d),K=kt(d),P=sta
  +'<div class="mrow"><span>Protein</span><span>'+r1(t.p)+' / '+P+' g</span></div>'+bar(t.p,P)
  +'<div class="mrow sm"><span>Karbo '+r1(t.c)+' g</span><span>Lemak '+r1(t.f)+' g</span></div>'
  +'<p class="sm" style="margin:8px 0 0">'+(remK>=0?'Sisa '+remK+' kkal':'Lebih '+(-remK)+' kkal')+' · '+(remP>0?'protein kurang '+remP+' g':'target protein tercapai')+'</p></div>';
- var h='';dayFood(d).forEach(function(e){h+='<div class="fe">'+(e.ph?'<img data-ph="'+esc(e.ph)+'" alt="Foto makanan" data-open="'+esc(e.ph)+'">':'')+'<div class="tx"><b style="font-weight:500">'+esc(e.n)+'</b><br><span class="sm">'+esc(e.t||"")+' · '+Math.round(e.k)+' kkal · P '+r1(e.p)+' · K '+r1(e.c)+' · L '+r1(e.f)+'</span></div><button data-fav="'+e.id+'" aria-label="Simpan favorit">★</button><button data-del="'+e.id+'" aria-label="Hapus">✕</button></div>'});
+ var h='';dayFood(d).forEach(function(e){h+='<div class="fe">'+(e.ph?'<img data-ph="'+esc(e.ph)+'" alt="Foto makanan" data-open="'+esc(e.ph)+'">':'')+'<div class="tx"><b style="font-weight:500">'+esc(e.n)+'</b><br><span class="sm">'+esc(e.t||"")+' · '+Math.round(e.k)+' kkal · P '+r1(e.p)+' · K '+r1(e.c)+' · L '+r1(e.f)+'</span>'+(e.d?'<br><span class="sm">'+esc(e.d)+'</span>':'')+'</div><button data-fav="'+e.id+'" aria-label="Simpan favorit">★</button><button data-del="'+e.id+'" aria-label="Hapus">✕</button></div>'});
  $("fList").innerHTML=h?'<div class="c2" style="padding:2px 12px">'+h+'</div>':'<p class="sm">Belum ada makanan dicatat hari ini.</p>';
  $("fFav").innerHTML=state.fav.length?'<span class="sm" style="display:block;margin:0 0 4px">Favorit (ketuk untuk menambah)</span>'+state.fav.map(function(f){return '<span class="chip"><button data-addfav="'+f.id+'">'+esc(f.n)+' · '+Math.round(f.k)+'</button><button data-rmfav="'+f.id+'" aria-label="Hapus favorit">✕</button></span>'}).join(""):'';
  var sp=state.supp[d]||{};
@@ -376,10 +377,10 @@ $("fPrev").onclick=function(){state.fdate=ymd(addD(pd(state.fdate),-1));renderFo
 $("fNext").onclick=function(){state.fdate=ymd(addD(pd(state.fdate),1));renderFood()};
 $("fType").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;state.dtype[state.fdate]=b.dataset.t;markDay(state.fdate);renderFood()});
 $("fPhoto").addEventListener("change",function(e){var f=e.target.files&&e.target.files[0];if(!f)return;$("fPh").textContent="Memproses foto...";shrink(f,900,function(u){if(u){pend=u;pendId=uid();$("fPh").textContent="Foto terlampir"}else{pend=null;$("fPh").textContent="Foto gagal dibaca"}})});
-function addEntry(o){var d=state.fdate,n=new Date();(state.food[d]=state.food[d]||[]).push({id:uid(),t:pad(n.getHours())+":"+pad(n.getMinutes()),n:o.n,k:o.k,p:o.p,c:o.c,f:o.f,ph:o.ph||null});markDay(d)}
+function addEntry(o){var d=state.fdate,n=new Date();(state.food[d]=state.food[d]||[]).push({id:uid(),t:pad(n.getHours())+":"+pad(n.getMinutes()),n:o.n,k:o.k,p:o.p,c:o.c,f:o.f,ph:o.ph||null,d:o.d||""});markDay(d)}
 $("fAdd").onclick=function(){var n=$("fName").value.trim(),k=num($("fK").value);if(!n||k==null){$("fMsg").textContent="Isi nama makanan dan kalori.";return}
- $("fMsg").textContent="";var o={n:n,k:k,p:num($("fP").value)||0,c:num($("fC").value)||0,f:num($("fF").value)||0};
- function done(){addEntry(o);["fName","fK","fP","fC","fF"].forEach(function(i){$(i).value=""});$("fPh").textContent="";pend=null;pendId=null;$("fPhoto").value="";renderFood()}
+ $("fMsg").textContent="";var o={n:n,k:k,p:num($("fP").value)||0,c:num($("fC").value)||0,f:num($("fF").value)||0,d:aiNote};
+ function done(){addEntry(o);["fName","fK","fP","fC","fF"].forEach(function(i){$(i).value=""});$("fPh").textContent="";aiNote="";pend=null;pendId=null;$("fPhoto").value="";renderFood()}
  if(pend){pPut(pendId,pend,function(ok){if(ok){o.ph=pendId;state.photos.push({id:pendId,date:state.fdate,kind:"makanan",note:n})}else $("fMsg").textContent="Foto tidak bisa disimpan di perangkat ini, makanan dicatat tanpa foto.";done()})}else done()};
 $("vFood").addEventListener("click",function(e){var t=e.target,b;
  if((b=t.closest("[data-del]"))){var id=b.dataset.del,d=state.fdate,x=dayFood(d).filter(function(e2){return e2.id===id})[0];if(x&&x.ph)pDel(x.ph);state.food[d]=dayFood(d).filter(function(e2){return e2.id!==id});markDay(d);renderFood();return}
@@ -428,13 +429,52 @@ function renderDash(){ens();var H=state.history,today=new Date(),m0=mon(today),w
  +'<div class="c2"><b style="font-weight:500">Kalori 14 hari</b>'+(hasF?'<div class="chart">'+bars(k,kl,{label:"Kalori harian",targets:kt2})+'</div><p class="sm" style="margin:0">Garis hijau = target hari itu</p>':'<p class="sm">Belum ada data nutrisi.</p>')+'</div>'
  +'<div class="c2"><b style="font-weight:500">Protein 14 hari (g)</b>'+(hasF?'<div class="chart">'+bars(pr,kl,{label:"Protein harian",targets:pt})+'</div>':'<p class="sm">Belum ada data nutrisi.</p>')+'</div>'
  +'<div class="c2"><b style="font-weight:500">Suplemen 14 hari terakhir</b><div style="margin-top:6px">'+spRows+'</div></div>'
+ +'<div class="c2"><b style="font-weight:500">Ringkasan AI</b><div class="act"><button class="btn2" id="dAi">Buat ringkasan</button><span class="sm" id="dAiMsg"></span></div>'+(state.insight?'<div class="sm" style="margin:8px 0 0">'+esc(state.insight.date)+'</div><div style="margin-top:6px;font-size:14px">'+md(state.insight.text)+'</div>':'')+'</div>'
  +'<div class="c2"><b style="font-weight:500">Foto progres</b><div class="act"><label class="btn2" for="gPhoto" style="display:inline-flex;align-items:center">Tambah foto</label><input type="file" id="gPhoto" accept="image/*" hidden><span class="sm" id="gMsg"></span></div>'
  +(gal.length?'<div class="gal" style="margin-top:10px">'+gal.map(function(p){return '<figure><img data-ph="'+esc(p.id)+'" data-open="'+esc(p.id)+'" alt="Foto progres">'+esc(p.date)+'</figure>'}).join("")+'</div>':'<p class="sm">Foto disimpan di perangkat ini saja, tidak ikut ke Google Sheets.</p>')+'</div>';
  fillImgs(dv)}
 dv.addEventListener("change",function(e){if(e.target.id==="dEx"){selEx=e.target.value;renderDash()}
  if(e.target.id==="gPhoto"){var f=e.target.files&&e.target.files[0];if(!f)return;$("gMsg").textContent="Memproses...";shrink(f,1000,function(u){if(!u){$("gMsg").textContent="Foto gagal dibaca";return}var id=uid();pPut(id,u,function(ok){if(ok){state.photos.push({id:id,date:ymd(new Date()),kind:"progres",note:""});persist();renderDash()}else $("gMsg").textContent="Foto tidak bisa disimpan di perangkat ini."})})}});
 dv.addEventListener("click",function(e){var b=e.target.closest("[data-open]");if(b)openPhoto(b.dataset.open)});
-var r0=window.render;window.render=function(){r0();if(state.view==="food")renderFood();if(state.view==="dash")renderDash()};
+
+/* AI */
+function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
+function aiCall(action,body,cb){var c=cfg();if(!c.url||!c.token){cb({ok:false,error:"Isi URL dan token di Data dan cadangan dulu."});return}
+ var ac=new AbortController(),to=setTimeout(function(){ac.abort()},70000),p={token:c.token,action:action};for(var k in body)p[k]=body[k];
+ fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p),signal:ac.signal}).then(function(r){return r.json()}).then(function(j){clearTimeout(to);cb(j)}).catch(function(){clearTimeout(to);cb({ok:false,error:"Tidak ada koneksi atau server terlalu lama."})})}
+function aiErr(j){var e=String(j&&j.error||"");if(e==="no_key")return "Kunci API belum diisi di Apps Script (lihat README).";if(e==="limit")return "Batas pemakaian AI harian tercapai.";return e||"Gagal."}
+function ctx(){var d=ymd(new Date()),t=tot(d),sp=state.supp[d]||{},days=[];for(var i=6;i>=0;i--){var dd=ymd(addD(new Date(),-i)),tt=tot(dd);days.push({tanggal:dd,kkal:Math.round(tt.k),protein:Math.round(tt.p),suplemen:state.suppList.filter(function(x){return (state.supp[dd]||{})[x.id]}).map(function(x){return x.n})})}
+ var b=BRANCHES.filter(function(x){return x.id===state.branch})[0];
+ return {tanggal:d,week:state.wk,minggu_deload:isDeload(),tipe_hari:dtype(d),cabang:b?b.n:"",target:{kkal:kt(d),protein_g:state.tg.p},hari_ini:{kkal:Math.round(t.k),protein:r1(t.p),karbo:r1(t.c),lemak:r1(t.f),makanan:dayFood(d).map(function(e){return e.n+" ("+Math.round(e.k)+" kkal)"}),suplemen_diminum:state.suppList.filter(function(x){return sp[x.id]}).map(function(x){return x.n})},
+ suplemen_daftar:state.suppList.map(function(x){return x.n+(x.note?" - "+x.note:"")}),tujuh_hari:days,
+ sesi_terakhir:state.history.slice(-4).map(function(h){return {tanggal:h.date,hari:h.day,naik_beban:h.up||[],catatan:h.notes||{}}})}}
+$("fAi").onclick=function(){var n=$("fName").value.trim();if(!pend&&!n){$("fMsg").textContent="Isi nama makanan atau lampirkan foto dulu.";return}
+ $("fMsg").textContent="AI sedang memperkirakan...";$("fAi").disabled=true;
+ aiCall("ai_food",{name:n,image:pend?pend.split(",")[1]:""},function(j){$("fAi").disabled=false;
+  if(!j.ok||!j.food){$("fMsg").textContent=aiErr(j);return}var f=j.food;
+  if(!$("fName").value.trim()&&f.nama)$("fName").value=f.nama;$("fK").value=f.kkal;$("fP").value=f.protein;$("fC").value=f.karbo;$("fF").value=f.lemak;
+  aiNote="Perkiraan AI"+(f.keyakinan?" (keyakinan "+f.keyakinan+")":"")+(f.porsi?", "+f.porsi:"")+(f.catatan?". "+f.catatan:"");
+  $("fMsg").textContent=aiNote+" Periksa dan ubah angkanya sebelum menambah."})};
+var av=$("vAsk");
+av.innerHTML='<div class="box"><b>Tanya asisten</b>Panduan umum, bukan diagnosis. Data harianmu dikirim ke API Anthropic lewat skripmu. Gejala berat atau memburuk: segera ke dokter.</div><div id="aMsgs"></div><div id="aChips" style="margin:8px 0"></div>'
++'<textarea class="note" id="aIn" placeholder="Tulis pertanyaan, mis. saya batuk pilek, latihan hari ini bagaimana?" style="min-height:70px"></textarea>'
++'<div class="act"><button class="btn2" id="aNew">Chat baru</button><button class="btn2 p" id="aSend">Kirim</button></div><p class="sm" id="aMsg" style="margin:6px 0 0"></p>';
+var CHIPS=["Saya batuk pilek, latihan hari ini bagaimana?","Apa yang masih kurang dari asupan hari ini?","Usul makan malam sesuai sisa target","Badan terasa mau demam, sebaiknya apa?"];
+function renderAsk(){ens();state.chat=state.chat||[];var h="";state.chat.forEach(function(m){h+='<div class="c2" style="'+(m.r==="u"?'background:var(--bl);color:var(--blt);margin-left:24px':'margin-right:24px')+';padding:10px 12px;font-size:14px">'+md(m.t)+'</div>'});
+ $("aMsgs").innerHTML=h||'<p class="sm">Belum ada percakapan.</p>';
+ $("aChips").innerHTML=state.chat.length?"":CHIPS.map(function(c,i){return '<button class="btn2" data-chip="'+i+'" style="height:auto;padding:8px 12px;margin:0 6px 6px 0;text-align:left">'+esc(c)+'</button>'}).join("");
+ setTimeout(function(){window.scrollTo(0,document.body.scrollHeight)},50)}
+function send(text){text=(text||"").trim();if(!text)return;state.chat=state.chat||[];state.chat.push({r:"u",t:text});state.chat=state.chat.slice(-30);persist();renderAsk();$("aIn").value="";$("aSend").disabled=true;$("aMsg").textContent="Menjawab...";
+ var msgs=state.chat.slice(-10).map(function(m){return {role:m.r==="u"?"user":"assistant",content:m.t}});while(msgs.length&&msgs[0].role!=="user")msgs.shift();
+ aiCall("ai_chat",{messages:msgs,ctx:ctx()},function(j){$("aSend").disabled=false;
+  if(!j.ok||!j.text){state.chat.pop();persist();renderAsk();$("aIn").value=text;$("aMsg").textContent=aiErr(j);return}
+  $("aMsg").textContent="";state.chat.push({r:"a",t:j.text});state.chat=state.chat.slice(-30);persist();renderAsk()})}
+$("aSend").onclick=function(){send($("aIn").value)};
+$("aNew").onclick=function(){state.chat=[];persist();$("aMsg").textContent="";renderAsk()};
+av.addEventListener("click",function(e){var b=e.target.closest("[data-chip]");if(b)send(CHIPS[+b.dataset.chip])});
+dv.addEventListener("click",function(e){if(e.target.id!=="dAi")return;$("dAi").disabled=true;$("dAiMsg").textContent="Menyusun ringkasan...";
+ aiCall("ai_insight",{ctx:ctx()},function(j){if(!j.ok||!j.text){$("dAi").disabled=false;$("dAiMsg").textContent=aiErr(j);return}state.insight={date:ymd(new Date()),text:j.text};persist();renderDash()})});
+var r0=window.render;window.render=function(){r0();if(state.view==="food")renderFood();if(state.view==="dash")renderDash();if(state.view==="ask")renderAsk()};
 idbOpen(function(){showView()});
 })();
 </script>
