@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#58cc02">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -121,6 +121,36 @@ details.fold>summary{color:var(--ac)}
 .rwi{border-color:var(--bd)}
 @media(prefers-color-scheme:dark){.bgi.on .ic{background:#4a3a10}}
 .card{box-shadow:0 1px 2px rgba(15,60,50,.06)}
+
+/* tema bersih ala aplikasi belajar: putih, hijau utama, biru dan kuning seperlunya */
+:root{--bg:#fff;--card:#fff;--tx:#3c3c3c;--tx2:#777;--bd:#e5e5e5;--bl:#ddf4ff;--blt:#1899d6;--gr:#d7ffb8;--grt:#46a302;--am:#fff4cc;--amt:#a37400;--rd:#ffdfe0;--rdt:#d33131;--nt:#f2f2f2;--ac:#58a700;--g:#58cc02;--gd:#58a700;--b:#1cb0f6;--y:#ffc800}
+@media(prefers-color-scheme:dark){:root{--bg:#131f24;--card:#131f24;--tx:#f1f7fb;--tx2:#9aaab3;--bd:#37464f;--bl:#12303f;--blt:#49c0f8;--gr:#1d3a10;--grt:#8ee000;--am:#3b3000;--amt:#ffc800;--rd:#3d1a1b;--rdt:#ff8a8a;--nt:#202f36;--ac:#8ee000;--g:#58cc02;--gd:#46a302}}
+body{font-family:"Nunito","SF Pro Rounded",ui-rounded,system-ui,-apple-system,sans-serif;font-weight:600}
+h1{color:var(--tx);font-weight:800}
+b,strong,summary{font-weight:800!important}
+.c2,.card,details.sec,details.data{border:2px solid var(--bd);border-bottom-width:4px;border-radius:16px;box-shadow:none}
+.c2{border-left:2px solid var(--bd)}
+.dsec{--ac:var(--gd)}
+.dsec .c2{border-left-color:var(--bd)}
+.c2>b:first-child,.c2>summary:first-child,details.fold>summary{color:var(--tx)}
+.card{border-left:2px solid var(--bd)}.card.sec,.card.cor,.card.core{border-left-color:var(--bd)}
+.pill{background:var(--nt);color:var(--tx);border-radius:12px;font-weight:700}.pill.g{background:var(--gr);color:var(--grt)}
+.tabs button,.seg button,.btn2,.dn button,.nav button{border:2px solid var(--bd);border-bottom-width:4px;border-radius:14px;font-weight:800}
+.nav button{border:0;border-radius:12px}
+.nav{border-top:2px solid var(--bd)}
+.tabs button.on,.seg button.on{background:var(--bl);color:var(--blt);border-color:var(--b)}
+.nav button.on{color:var(--b);background:var(--bl)}
+.btn2.p,.bar .main{background:var(--g);color:#fff;border:0;border-bottom:4px solid var(--gd);border-radius:14px;font-weight:800;text-transform:none}
+.bar{border-top:2px solid var(--bd)}
+.pb{height:14px;border-radius:10px;background:var(--bd)}
+.pb i{background:var(--g);border-radius:10px}
+.pb i.ok{background:var(--g)}.pb i.over{background:var(--y)}
+.rwi{border:2px solid var(--bd);border-bottom-width:4px;border-radius:16px}.rwi.on{background:var(--am);border-color:var(--y)}
+.bgi.on .ic{background:var(--am);box-shadow:0 0 0 3px var(--y)}
+.set.done button{background:var(--g);color:#fff;border-color:var(--gd)}
+.set input,.note,select{border:2px solid var(--bd);border-radius:12px}
+.box{background:var(--bl);color:var(--blt);border:2px solid var(--b);border-radius:16px}
+.toast{background:var(--g);color:#fff;font-weight:800}
 </style>
 </head>
 <body>
