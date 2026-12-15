@@ -313,7 +313,8 @@ function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate
 function pd(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
 function addD(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function ens(){var s=state;s.food=s.food||{};s.supp=s.supp||{};s.suppList=s.suppList||JSON.parse(JSON.stringify(DEF));s.fav=s.fav||[];s.photos=s.photos||[];s.dtype=s.dtype||{};s.dayq=s.dayq||{};s.tg=s.tg||{kl:2000,kr:1800,p:130};s.view=s.view||"work";s.prof=s.prof||{dob:"1995-07-29",h:173};s.body=s.body||[];s.bodyq=s.bodyq||{};if(!s.fdate)s.fdate=ymd(new Date())}
+var SEEDB=[{date:"2026-09-18",src:"FTL scan",w:82.8,bf:16.3,mm:58.5,fm:13.5,vf:7,bmr:1772,tbw:null,note:"Otot = jumlah 5 segmen. Lean body mass 69.3 kg, WHR 0.98, body age 37, health 75"},{date:"2026-11-04",src:"FTL scan",w:82.4,bf:15.5,mm:58,fm:12.8,vf:null,bmr:1796,tbw:null,note:"Scan tidak lengkap: lemak, massa lemak, dan otot dijumlah dari 5 segmen. WHR 0.91, body age 37, health 76"}];
+function ens(){var s=state;s.food=s.food||{};s.supp=s.supp||{};s.suppList=s.suppList||JSON.parse(JSON.stringify(DEF));s.fav=s.fav||[];s.photos=s.photos||[];s.dtype=s.dtype||{};s.dayq=s.dayq||{};s.tg=s.tg||{kl:2000,kr:1800,p:130};s.view=s.view||"work";s.prof=s.prof||{dob:"1995-07-29",h:173};s.body=s.body||[];s.bodyq=s.bodyq||{};s.claim=s.claim||{};if(!s.seedB1){s.seedB1=1;SEEDB.forEach(function(x){var k=x.date+'|'+x.src;if(!s.body.some(function(y){return y.date+'|'+(y.src||'')===k})){s.body.push(JSON.parse(JSON.stringify(x)));s.bodyq[k]=JSON.parse(JSON.stringify(x))}})}if(!s.fdate)s.fdate=ymd(new Date())}
 ens();state.fdate=ymd(new Date());
 function fmtD(s){try{return pd(s).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"short"})}catch(e){return s}}
 function dayFood(d){return state.food[d]||[]}
@@ -373,7 +374,7 @@ function renderFood(){ens();var d=state.fdate,t=tot(d),ty=dtype(d),K=kt(d),P=sta
  $("fSum").innerHTML='<div class="c2"><div class="mrow"><span>Kalori</span><span>'+Math.round(t.k)+' / '+K+' kkal</span></div>'+bar(t.k,K)
  +'<div class="mrow"><span>Protein</span><span>'+r1(t.p)+' / '+P+' g</span></div>'+bar(t.p,P)
  +'<div class="mrow sm"><span>Karbo '+r1(t.c)+' g</span><span>Lemak '+r1(t.f)+' g</span></div>'
- +'<p class="sm" style="margin:8px 0 0">'+(remK>=0?'Sisa '+remK+' kkal':'Lebih '+(-remK)+' kkal')+' · '+(remP>0?'protein kurang '+remP+' g':'target protein tercapai')+'</p>'+burnLine(d,t)+'</div>';
+ +'<p class="sm" style="margin:8px 0 0">'+(remK>=0?'Sisa '+remK+' kkal':'Lebih '+(-remK)+' kkal')+'</p>'+protVerdict(d,t)+burnLine(d,t)+'</div>';
  var h='';dayFood(d).forEach(function(e){h+='<div class="fe">'+(e.ph?'<img data-ph="'+esc(e.ph)+'" alt="Foto makanan" data-open="'+esc(e.ph)+'">':'')+'<div class="tx"><b style="font-weight:500">'+esc(e.n)+'</b><br><span class="sm">'+esc(e.t||"")+' · '+Math.round(e.k)+' kkal · P '+r1(e.p)+' · K '+r1(e.c)+' · L '+r1(e.f)+'</span>'+(e.d?'<br><span class="sm">'+esc(e.d)+'</span>':'')+'</div><button data-fav="'+e.id+'" aria-label="Simpan favorit">★</button><button data-del="'+e.id+'" aria-label="Hapus">✕</button></div>'});
  $("fList").innerHTML=h?'<div class="c2" style="padding:2px 12px">'+h+'</div>':'<p class="sm">Belum ada makanan dicatat hari ini.</p>';
  $("fFav").innerHTML=state.fav.length?'<span class="sm" style="display:block;margin:0 0 4px">Favorit (ketuk untuk menambah)</span>'+state.fav.map(function(f){return '<span class="chip"><button data-addfav="'+f.id+'">'+esc(f.n)+' · '+Math.round(f.k)+'</button><button data-rmfav="'+f.id+'" aria-label="Hapus favorit">✕</button></span>'}).join(""):'';
@@ -432,11 +433,11 @@ function renderDash(){ens();var H=state.history,today=new Date(),m0=mon(today),w
  var spRows=state.suppList.map(function(x){var c=0;for(var q=0;q<14;q++){var s=state.supp[ymd(addD(today,-q))];if(s&&s[x.id])c++}return '<div class="mrow" style="padding:4px 0"><span>'+esc(x.n)+'</span><span class="sm">'+c+' / 14 hari</span></div>'}).join("");
  var gal=state.photos.filter(function(p){return p.kind==="progres"}).sort(function(a,b){return a.date<b.date?1:-1});
  dv.innerHTML='<div><span class="pill g">'+last7+' sesi 7 hari terakhir</span><span class="pill">'+H.length+' sesi tersimpan</span></div>'
- +'<div class="c2"><b style="font-weight:500">Sesi per minggu</b><div class="chart">'+bars(cnt,lbl,{label:"Sesi per minggu"})+'</div></div>'
+ +gameCard()+'<div class="c2"><b style="font-weight:500">Sesi per minggu</b><div class="chart">'+bars(cnt,lbl,{label:"Sesi per minggu"})+'</div></div>'
  +'<div class="c2"><b style="font-weight:500">Volume per minggu (kg × reps)</b><div class="chart">'+bars(vol,lbl,{label:"Volume per minggu"})+'</div></div>'
  +'<div class="c2"><b style="font-weight:500">Progres beban</b>'+(selEx?'<select id="dEx" style="margin:8px 0">'+ids.map(function(id){return '<option value="'+id+'"'+(id===selEx?" selected":"")+'>'+esc(NAMES[id]||id)+'</option>'}).join("")+'</select><div class="chart">'+line(pts,pl,{label:"Beban tertinggi per sesi"})+'</div><p class="sm" style="margin:0">Beban tertinggi per sesi (kg)</p>':'<p class="sm">Belum ada sesi dengan beban tercatat.</p>')+'</div>'
- +'<div class="c2"><b style="font-weight:500">Kalori 14 hari</b>'+(hasF?'<div class="chart">'+bars(k,kl,{label:"Kalori harian",targets:kt2})+'</div><p class="sm" style="margin:0">Garis hijau = target hari itu</p>':'<p class="sm">Belum ada data nutrisi.</p>')+'</div>'
- +'<div class="c2"><b style="font-weight:500">Protein 14 hari (g)</b>'+(hasF?'<div class="chart">'+bars(pr,kl,{label:"Protein harian",targets:pt})+'</div>':'<p class="sm">Belum ada data nutrisi.</p>')+'</div>'
+ +'<div class="c2"><b style="font-weight:500">Kalori 14 hari</b>'+(hasF?'<div class="chart">'+bars(k,kl,{label:"Kalori harian",targets:kt2})+'</div><p class="sm" style="margin:0">Garis hijau = target hari itu</p>'+kalNote():'<p class="sm">Belum ada data nutrisi.</p>')+'</div>'
+ +'<div class="c2"><b style="font-weight:500">Protein 14 hari (g)</b>'+(hasF?'<div class="chart">'+bars(pr,kl,{label:"Protein harian",targets:pt})+'</div>'+protNote():'<p class="sm">Belum ada data nutrisi.</p>')+'</div>'
  +'<div class="c2"><b style="font-weight:500">Suplemen 14 hari terakhir</b><div style="margin-top:6px">'+spRows+'</div></div>'
  +healthCards()
  +'<div class="c2 ai"><b style="font-weight:500">Ringkasan AI</b><div class="act"><button class="btn2" id="dAi">Buat ringkasan</button><span class="sm" id="dAiMsg"></span></div>'+(state.insight?'<div class="sm" style="margin:8px 0 0">'+esc(state.insight.date)+'</div><div style="margin-top:6px;font-size:14px">'+md(state.insight.text)+'</div>':'')+'</div>'
@@ -487,6 +488,7 @@ dv.addEventListener("click",function(e){if(e.target.id!=="dAi")return;$("dAi").d
 
 /* Apple Health */
 function hrow(d){var R=(state.health&&state.health.rows)||[];for(var i=0;i<R.length;i++)if(R[i].date===d)return R[i];return null}
+function dur(x){var m=Math.round(x*60);return m<60?m+' menit':hmm(x)}
 function hmm(h){var m=Math.round((h||0)*60);return Math.floor(m/60)+" j "+pad(m%60)+" m"}
 function healthCtx(){var o=[];for(var i=6;i>=0;i--){var d=ymd(addD(new Date(),-i)),r=hrow(d);if(r)o.push({tanggal:d,kalori_aktif:r.aktif,kalori_basal:r.basal,tidur_jam:r.tidur,deep_jam:r.deep,rem_jam:r.rem,terjaga_jam:r.awake})}return o}
 function burnLine(d,t){var r=hrow(d);if(!r||(!r.aktif&&!r.basal))return '';var tot=r.aktif+r.basal,net=Math.round(t.k-tot);
@@ -499,14 +501,94 @@ function healthCards(){var R=(state.health&&state.health.rows)||[];
   h+='<div class="c2"><b style="font-weight:500">Tidur terakhir</b><span class="sm" style="margin-left:8px">'+esc(ln.date)+(ln.mulai?' · '+esc(ln.mulai)+' - '+esc(ln.bangun):'')+'</span><div style="font-size:26px;font-weight:500;margin:6px 0 8px">'+hmm(tot)+'</div>'
   +'<div style="display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--nt)">'+seg.map(function(z){return '<i style="width:'+(z[1]/den*100).toFixed(1)+'%;background:'+z[2]+'"></i>'}).join("")+'</div>'
   +'<div class="sm" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px">'+seg.map(function(z){return '<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+z[2]+';margin-right:4px"></i>'+z[0]+' '+hmm(z[1])+'</span>'}).join("")+'</div>'
-  +'<p class="sm" style="margin:8px 0 0">'+(eff!=null?'Efisiensi tidur '+eff+'% (waktu tidur dibanding waktu di tempat tidur). ':'')+'Deep + REM '+Math.round((ln.deep+ln.rem)/(tot||1)*100)+'% dari total tidur.</p></div>'}
- h+='<div class="c2"><b style="font-weight:500">Durasi tidur 14 hari (jam)</b><div class="chart">'+bars(sl,lb,{label:"Durasi tidur",targets:sl.map(function(){return 7})})+'</div><p class="sm" style="margin:0">Garis hijau = acuan 7 jam</p></div>'
- +'<div class="c2"><b style="font-weight:500">Kalori aktif terbakar 14 hari (kkal)</b><div class="chart">'+bars(ac,lb,{label:"Kalori aktif"})+'</div></div>';
+  +'<p class="sm" style="margin:8px 0 0">'+(eff!=null?'Efisiensi tidur '+eff+'% (waktu tidur dibanding waktu di tempat tidur). ':'')+'Deep + REM '+Math.round((ln.deep+ln.rem)/(tot||1)*100)+'% dari total tidur (acuan umum sekitar 35-45%).'+(eff!=null?' Acuan efisiensi: 85% atau lebih.':'')+'</p></div>'}
+ h+='<div class="c2"><b style="font-weight:500">Durasi tidur 14 hari (jam)</b><div class="chart">'+bars(sl,lb,{label:"Durasi tidur",targets:sl.map(function(){return state.tg.sl||7})})+'</div><p class="sm" style="margin:0">Garis hijau = acuan '+(state.tg.sl||7)+' jam (rentang ideal 7-9 jam)</p>'+sleepVerdict()+'</div>'
+ +'<div class="c2"><b style="font-weight:500">Kalori aktif terbakar 14 hari (kkal)</b><div class="chart">'+bars(ac,lb,{label:"Kalori aktif",targets:ac.map(function(){return state.tg.act||400})})+'</div><p class="sm" style="margin:0">Garis hijau = acuan '+(state.tg.act||400)+' kkal/hari</p>'+actVerdict()+'</div>';
  return h}
 window.pullHealth=function(){var c=cfg();if(!c.url||!c.token)return;fetch(c.url+(c.url.indexOf("?")<0?"?":"&")+"token="+encodeURIComponent(c.token)+"&what=health").then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&Array.isArray(j.rows)){state.health={rows:j.rows,ts:Date.now()};persist();if(state.view==="dash"||state.view==="food")window.render()}}).catch(function(){})};
 setTimeout(function(){window.pullHealth()},800);
 $("aiTog").addEventListener("change",function(e){state.ai=e.target.checked;persist();showView()});
 
+
+/* Benchmark, ringkasan, gamifikasi */
+function PMIN(){return Math.max(100,state.tg.p-10)}
+function protVerdict(d,t){var P=state.tg.p,mn=PMIN(),gap=Math.round(P-t.p),today=d===ymd(new Date());
+ if(!dayFood(d).length)return '<p class="sm" style="margin:6px 0 0">Protein: belum ada makanan dicatat.</p>';
+ var s;if(t.p>=P)s="Cukup. Target "+P+" g tercapai.";
+ else if(t.p>=mn)s="Hampir cukup. Minimum "+mn+" g tercapai, kurang "+gap+" g dari target.";
+ else s=(today?"Belum cukup, kurang ":"Kurang ")+gap+" g dari target. Contoh penambah: 1 scoop whey sekitar 25 g, 1 dada ayam sekitar 27 g, yoghurt plain 150 g sekitar 8 g, 3 putih telur sekitar 11 g.";
+ return '<p class="sm" style="margin:6px 0 0"><b style="font-weight:500">Asupan protein:</b> '+s+'</p>'}
+function intakeStats(){var K=0,T=0,P=0,n=0,pok=0,kok=0,mn=PMIN(),td=ymd(new Date());
+ for(var i=0;i<7;i++){var d=ymd(addD(new Date(),-i));if(!dayFood(d).length)continue;var t=tot(d);n++;P+=t.p;K+=t.k;T+=kt(d);if(t.p>=mn)pok++;if(d<td&&t.k>=kt(d)*0.8&&t.k<=kt(d)*1.05)kok++}
+ return {n:n,p:n?Math.round(P/n):0,k:n?Math.round(K/n):0,t:n?Math.round(T/n):0,pok:pok,kok:kok}}
+function protNote(){var s=intakeStats();if(!s.n)return '';var P=state.tg.p,v=s.p>=P?"Rata-rata asupan protein sudah mencukupi.":(s.p>=PMIN()?"Rata-rata hampir cukup, kurang "+(P-s.p)+" g dari target.":"Rata-rata masih kurang "+(P-s.p)+" g per hari. Tambah whey atau dada ayam.");
+ return '<p class="sm" style="margin:0">7 hari: rata-rata '+s.p+' g/hari (target '+P+' g). Minimum '+PMIN()+' g tercapai '+s.pok+' dari '+s.n+' hari dicatat. '+v+'</p>'}
+function kalNote(){var s=intakeStats();if(!s.n)return '';var r=s.k/s.t,v=r<0.85?"di bawah target, hati-hati kurang makan karena otot ikut terpengaruh":(r<=1.05?"sesuai target":"di atas target");
+ return '<p class="sm" style="margin:0">7 hari: rata-rata '+s.k+' kkal/hari dari target rata-rata '+s.t+': '+v+'.</p>'}
+function sleepVerdict(){var tg=state.tg.sl||7,v=[];for(var i=0;i<7;i++){var r=hrow(ymd(addD(new Date(),-i)));if(r&&r.tidur>0)v.push(r.tidur)}
+ if(!v.length)return '';var avg=v.reduce(function(a,b){return a+b},0)/v.length,ok=v.filter(function(x){return x>=tg}).length,
+ s=avg<tg-1?"kurang dari acuan (kurang "+dur(tg-avg)+")":(avg<tg?"sedikit di bawah acuan (kurang "+dur(tg-avg)+")":(avg<=9?"sesuai acuan":"di atas rentang umum 7-9 jam"));
+ return '<p class="sm" style="margin:6px 0 0"><b style="font-weight:500">Penilaian:</b> rata-rata '+hmm(avg)+' dari '+v.length+' malam, '+s+'. '+ok+' dari '+v.length+' malam mencapai '+tg+' jam.</p>'}
+function actVerdict(){var tg=state.tg.act||400,v=[],td=ymd(new Date()),r0=hrow(td);for(var i=1;i<=7;i++){var r=hrow(ymd(addD(new Date(),-i)));if(r&&r.aktif>0)v.push(r.aktif)}
+ var h='<p class="sm" style="margin:6px 0 0">Kalori aktif adalah energi dari gerak dan olahraga saja, di luar BMR (sekitar 1.770 kkal/hari yang dibakar tubuh saat diam). Acuan '+tg+' kkal/hari cukup untuk hari latihan; hari istirahat boleh lebih rendah.</p>';
+ if(r0&&r0.aktif>0)h+='<p class="sm" style="margin:6px 0 0"><b style="font-weight:500">Hari ini:</b> '+r0.aktif+' dari '+tg+' kkal'+(r0.aktif>=tg?' (tercapai)':' (hari masih berjalan)')+'</p>';
+ if(v.length){var avg=Math.round(v.reduce(function(a,b){return a+b},0)/v.length),ok=v.filter(function(x){return x>=tg}).length;
+  h+='<p class="sm" style="margin:6px 0 0"><b style="font-weight:500">Penilaian:</b> rata-rata '+avg+' kkal/hari ('+v.length+' hari terakhir), '+(avg>=tg?'sesuai atau di atas acuan':(avg>=tg*0.7?'sedikit di bawah acuan':'di bawah acuan, tambah jalan atau Zone 2'))+'. '+ok+' dari '+v.length+' hari mencapai acuan.</p>'}
+ return h}
+var TIERS=[{n:"Perunggu",s:60,r:"Dessert kecil (sekitar 150 kkal, gula maksimal 12 g), misalnya yoghurt plain dengan buah dan 2 kotak dark chocolate 70%."},{n:"Perak",s:80,r:"Dessert porsi sedang atau satu kali makan di luar pilihanmu."},{n:"Emas",s:95,r:"Satu kali makan bebas plus hadiah non-makanan pilihanmu."}];
+function weekStats(a){var td=ymd(new Date()),ws=0,pok=0,kok=0,sup=0,slp=0,act=0,hs=false,ha=false,mn=PMIN(),stg=state.tg.sl||7,atg=state.tg.act||400,b=addD(a,7);
+ state.history.forEach(function(x){var d=pd(x.date);if(d>=a&&d<b)ws++});
+ for(var i=0;i<7;i++){var d=ymd(addD(a,i));if(d>td)break;var t=tot(d),has=dayFood(d).length>0;
+  if(has&&t.p>=mn)pok++;if(has&&d<td&&t.k>=kt(d)*0.8&&t.k<=kt(d)*1.05)kok++;
+  var sp=state.supp[d]||{};if(state.suppList.length&&state.suppList.every(function(x){return sp[x.id]}))sup++;
+  var r=hrow(d);if(r&&r.tidur>0){hs=true;if(r.tidur>=stg)slp++}if(r&&r.aktif>0){ha=true;if(r.aktif>=atg)act++}}
+ var it=[{n:"Latihan",v:ws,g:4,pts:25,h:"sesi gym minggu ini"},{n:"Protein",v:pok,g:5,pts:20,h:"hari protein "+mn+" g atau lebih"},{n:"Kalori",v:kok,g:5,pts:15,h:"hari kalori dalam target (80-105%)"},{n:"Suplemen",v:sup,g:5,pts:10,h:"hari semua suplemen tercentang"}];
+ if(hs)it.push({n:"Tidur",v:slp,g:4,pts:15,h:"malam tidur "+stg+" jam atau lebih"});if(ha)it.push({n:"Gerak aktif",v:act,g:4,pts:15,h:"hari kalori aktif "+atg+" kkal atau lebih"});
+ var mx=0,sc=0;it.forEach(function(q){mx+=q.pts;sc+=Math.min(1,q.v/q.g)*q.pts});return {it:it,score:Math.round(sc/mx*100),hs:hs,ha:ha}}
+function maxRun(fn){var best=0,cur=0;for(var i=59;i>=0;i--){if(fn(ymd(addD(new Date(),-i))))cur++,best=Math.max(best,cur);else cur=0}return best}
+function badges(){var mn=PMIN(),stg=state.tg.sl||7,atg=state.tg.act||400,m0=mon(new Date()),fw=0;
+ for(var i=0;i<12;i++){var a=addD(m0,-7*i),b=addD(a,7),c=0;state.history.forEach(function(x){var d=pd(x.date);if(d>=a&&d<b)c++});fw=Math.max(fw,c)}
+ var B=bsorted().filter(function(x){return x.fm!=null}),drop=B.length>1?r1(B[0].fm-B[B.length-1].fm):0;
+ var L=[{n:"Protein 5 hari beruntun",v:maxRun(function(d){return dayFood(d).length&&tot(d).p>=mn}),g:5},
+  {n:"Tidur cukup 3 malam beruntun",v:maxRun(function(d){var r=hrow(d);return r&&r.tidur>=stg}),g:3},
+  {n:"Aktif 3 hari beruntun",v:maxRun(function(d){var r=hrow(d);return r&&r.aktif>=atg}),g:3},
+  {n:"Suplemen lengkap 7 hari beruntun",v:maxRun(function(d){var sp=state.supp[d]||{};return state.suppList.length&&state.suppList.every(function(x){return sp[x.id]})}),g:7},
+  {n:"Minggu penuh 4 sesi",v:fw,g:4},
+  {n:"Lemak turun 1 kg",v:Math.max(0,drop),g:1}];return L}
+function gameCard(){var m0=mon(new Date()),w=weekStats(m0),tier=null,key=ymd(m0),cl=state.claim[key];TIERS.forEach(function(t){if(w.score>=t.s)tier=t});
+ var streak=0;for(var i=1;i<=12;i++){if(weekStats(addD(m0,-7*i)).score>=60)streak++;else break}
+ var h='<div class="c2"><b style="font-weight:500">Target minggu ini</b><div style="font-size:26px;font-weight:500;margin:6px 0 2px">'+w.score+' <span class="sm">/ 100 poin</span></div>'+bar(w.score,100);
+ w.it.forEach(function(q){var done=q.v>=q.g;h+='<div class="mrow" style="padding:4px 0"><span>'+(done?'✓ ':'')+q.n+'<span class="sm" style="display:block">'+esc(q.h)+'</span></span><span>'+q.v+' / '+q.g+'</span></div>'});
+ if(!w.hs||!w.ha)h+='<p class="sm" style="margin:6px 0 0">Target tidur dan gerak aktif muncul otomatis setelah data Apple Health masuk.</p>';
+ h+='<p class="h" style="margin:12px 0 4px">HADIAH</p>';
+ TIERS.forEach(function(t){var ok=w.score>=t.s;h+='<div class="mrow" style="padding:4px 0"><span><b style="font-weight:500">'+t.n+'</b> · '+t.s+' poin<span class="sm" style="display:block">'+esc(t.r)+'</span></span><span class="sm" style="white-space:nowrap;margin-left:10px;text-align:right">'+(ok?'terbuka':'butuh '+(t.s-w.score)+' lagi')+'</span></div>'});
+ if(cl)h+='<p class="sm" style="margin:8px 0 0"><b style="font-weight:500">Hadiah minggu ini sudah diklaim ('+esc(cl)+').</b></p>';
+ else if(tier)h+='<div class="act"><button class="btn2 p" data-claim="'+key+'" data-tier="'+tier.n+'">Klaim hadiah '+tier.n+'</button></div>';
+ h+='<p class="sm" style="margin:8px 0 0">'+(streak?'Streak: '+streak+' minggu berturut-turut dengan skor 60 atau lebih. ':'')+'Hadiah disesuaikan hasil MCU (gula darah dan asam urat): tanpa minuman manis dan jeroan.</p>';
+ h+='<p class="h" style="margin:12px 0 4px">LENCANA</p><div>'+badges().map(function(b){var ok=b.v>=b.g;return '<span class="pill'+(ok?' g':'')+'" style="margin:0 6px 6px 0">'+(ok?'✓ ':'')+esc(b.n)+(ok?'':' · '+Math.min(b.v,b.g)+'/'+b.g)+'</span>'}).join("")+'</div></div>';
+ return h}
+dv.addEventListener("click",function(e){var b=e.target.closest("[data-claim]");if(!b)return;state.claim[b.dataset.claim]=b.dataset.tier;persist();renderDash()});
+function bodySummary(){var B=bsorted();if(!B.length)return '<div class="c2"><b style="font-weight:500">Ringkasan tubuh</b><p class="sm" style="margin:6px 0 0">Belum ada pengukuran. Kirim screenshot hasil scan ke asisten untuk diimpor.</p></div>';
+ var L=B[B.length-1],Pv=null,h=state.prof.h/100,ln=[],src=L.src||"";
+ for(var i=B.length-2;i>=0;i--)if((B[i].src||"")===src){Pv=B[i];break}
+ var d0=Math.round((new Date()-pd(L.date))/86400000);
+ var s1='Pengukuran terakhir '+L.date+' ('+esc(src)+', '+d0+' hari lalu): ';var p1=[];if(L.w!=null)p1.push('berat '+L.w+' kg');if(L.bf!=null)p1.push('lemak tubuh '+L.bf+'%');if(L.fm!=null)p1.push('massa lemak '+L.fm+' kg');if(L.mm!=null)p1.push('otot rangka '+L.mm+' kg');ln.push(s1+p1.join(', ')+'.');
+ if(L.bf!=null)ln.push('Lemak tubuh '+L.bf+'% '+(L.bf<11?'berada di bawah rentang normal pria (11-21%).':(L.bf<=21?'berada dalam rentang normal pria (11-21%, acuan scan FTL).':'berada di atas rentang normal pria (11-21%).')));
+ if(L.vf!=null)ln.push('Lemak visceral '+L.vf+' '+(L.vf<=9?'masih dalam rentang normal (1-9).':'di atas rentang normal (1-9).'));
+ if(L.w!=null){var bmi=L.w/(h*h),cat=bmi<18.5?'kurus':(bmi<25?'normal':(bmi<30?'berat berlebih':'obesitas'));ln.push('BMI '+r1(bmi)+' ('+cat+' menurut BMI). BMI tidak membedakan otot dan lemak, jadi untukmu lemak tubuh dan massa otot lebih informatif.')}
+ if(Pv){var dw=L.w!=null&&Pv.w!=null?r1(L.w-Pv.w):null,df=L.fm!=null&&Pv.fm!=null?r1(L.fm-Pv.fm):null,dm=L.mm!=null&&Pv.mm!=null?r1(L.mm-Pv.mm):null,dd=Math.round((pd(L.date)-pd(Pv.date))/86400000),pp=[];
+  function sg(x){return (x>0?'+':'')+x}
+  if(dw!=null)pp.push('berat '+sg(dw)+' kg');if(df!=null)pp.push('massa lemak '+sg(df)+' kg');if(dm!=null)pp.push('otot '+sg(dm)+' kg');
+  var small=(dw==null||Math.abs(dw)<1)&&(df==null||Math.abs(df)<1)&&(dm==null||Math.abs(dm)<1),v;
+  if(small)v='Selisih sekecil ini masih dalam kisaran variasi antar-pengukuran (cairan, makan, jam scan), jadi belum bisa disebut tren.';
+  else if(df!=null&&df<=-1&&(dm==null||dm>=-0.5))v='Lemak turun sementara otot terjaga, arah yang sesuai target.';
+  else if(df!=null&&df<=-1)v='Lemak turun tetapi otot ikut turun. Periksa protein dan intensitas latihan.';
+  else if(df!=null&&df>=1)v='Massa lemak naik. Periksa asupan kalori.';else v='Perubahan campuran, bandingkan lagi di scan berikutnya.';
+  ln.push('Dibanding '+Pv.date+' ('+dd+' hari): '+pp.join(', ')+'. '+v)}
+ if(L.w!=null){ln.push(L.w>78?'Acuan awal target berat 77-78 kg: tersisa sekitar '+r1(L.w-78)+' sampai '+r1(L.w-77)+' kg. Laju sehat 0,3-0,5 kg per minggu.':'Berat sudah di kisaran acuan target 77-78 kg. Fokus menjaga otot.')}
+ var srcs={};B.forEach(function(x){srcs[x.src||""]=1});if(Object.keys(srcs).length>1)ln.push('Angka antar alat berbeda (misalnya InBody rumah sakit dan FTL), jadi bandingkan scan dari alat yang sama.');
+ if(d0>42)ln.push('Scan terakhir sudah lebih dari 6 minggu lalu, saatnya scan ulang.');
+ return '<div class="c2"><b style="font-weight:500">Ringkasan tubuh</b>'+ln.map(function(t){return '<p style="margin:8px 0 0;font-size:14px">'+t+'</p>'}).join("")+'</div>'}
 /* Profil dan komposisi tubuh */
 var BF=[["w","Berat","kg"],["bf","Lemak tubuh","%"],["mm","Otot rangka","kg"],["fm","Massa lemak","kg"],["vf","Lemak visceral",""],["bmr","BMR","kkal"],["tbw","Air tubuh","%"]];
 var SRC=["FTL scan","Rumah sakit","Timbangan rumah"];
@@ -515,35 +597,26 @@ function bsorted(){return state.body.slice().sort(function(a,b){return a.date<b.
 function lastVal(k){var B=bsorted();for(var i=B.length-1;i>=0;i--)if(B[i][k]!=null)return B[i][k];return null}
 function profCtx(){return {umur:age(),tinggi_cm:state.prof.h,berat_kg:lastVal("w"),lemak_persen:lastVal("bf"),otot_rangka_kg:lastVal("mm")}}
 var bvw=$("vBody");
-bvw.innerHTML='<div id="bProf"></div><div id="bLast"></div><div id="bCharts"></div>'
-+'<div class="c2"><b style="font-weight:500">Tambah hasil pengukuran</b><div class="g2"><div><label for="bdate">Tanggal</label><input class="fi" type="date" id="bdate"></div><div><label for="bsrc">Sumber</label><select id="bsrc" class="fi" style="margin:0">'+SRC.map(function(x){return "<option>"+x+"</option>"}).join("")+'</select></div>'
-+BF.map(function(f){return '<div><label for="b_'+f[0]+'">'+f[1]+(f[2]?" ("+f[2]+")":"")+'</label><input class="fi" id="b_'+f[0]+'" inputmode="decimal"></div>'}).join("")
-+'<div style="grid-column:1/-1"><label for="bnote">Catatan</label><input class="fi" id="bnote" placeholder="mis. setelah puasa, pagi hari"></div></div>'
-+'<div class="act"><button class="btn2 p" id="bSave">Simpan</button></div><p class="sm" id="bMsg" style="margin:6px 0 0"></p></div>'
+bvw.innerHTML='<div id="bSum"></div><div id="bProf"></div><div id="bLast"></div><div id="bCharts"></div>'
 +'<div id="bHist"></div>'
-+'<details class="sec"><summary>Impor dari JSON</summary><p class="sm" style="margin:8px 0 0">Tempel daftar pengukuran dalam format JSON (misalnya hasil bacaan tangkapan layar scan oleh asisten).</p><textarea class="note" id="bImp" placeholder=\'[{"date":"2026-12-01","src":"FTL scan","w":72,"bf":21}]\'></textarea><div class="act"><button class="btn2" id="bImpGo">Impor</button><span class="sm" id="bImpMsg"></span></div></details>';
-function renderBody(){ens();var P=state.prof,a=age(),w=lastVal("w"),h="";
++'<details class="sec"><summary>Impor hasil scan (JSON)</summary><p class="sm" style="margin:8px 0 0">Kirim screenshot scan ke asisten di chat, lalu tempel JSON dari asisten di sini.</p><textarea class="note" id="bImp" placeholder=\'[{"date":"2026-12-01","src":"FTL scan","w":72,"bf":21}]\'></textarea><div class="act"><button class="btn2" id="bImpGo">Impor</button><span class="sm" id="bImpMsg"></span></div></details>';
+function renderBody(){ens();$("bSum").innerHTML=bodySummary();var P=state.prof,a=age(),w=lastVal("w"),h="";
  var bmi=w?r1(w/Math.pow(P.h/100,2)):null,bmr=w?Math.round(10*w+6.25*P.h-5*a+5):null;
  var ph=pd(P.dob).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
  $("bProf").innerHTML='<div class="c2"><b style="font-weight:500">Profil</b><div class="mrow" style="margin-top:6px"><span>Lahir</span><span>'+esc(ph)+' · '+a+' tahun</span></div><div class="mrow"><span>Tinggi</span><span>'+P.h+' cm</span></div>'
- +(w?'<div class="mrow"><span>Berat terakhir</span><span>'+w+' kg</span></div><div class="mrow"><span>BMI</span><span>'+bmi+'</span></div><div class="mrow"><span>Estimasi BMR (rumus Mifflin-St Jeor)</span><span>'+bmr+' kkal</span></div><div class="mrow"><span>Target protein per kg</span><span>'+r1(state.tg.p/w)+' g/kg</span></div><p class="sm" style="margin:6px 0 0">BMI tidak membedakan otot dan lemak, jadi untuk orang yang berlatih beban lebih akurat melihat lemak tubuh dan massa otot.</p>':'<p class="sm" style="margin:6px 0 0">Isi pengukuran berat di bawah untuk melihat BMI dan estimasi BMR.</p>')
+ +(w?'<div class="mrow"><span>Berat terakhir</span><span>'+w+' kg</span></div><div class="mrow"><span>BMI</span><span>'+bmi+'</span></div><div class="mrow"><span>Estimasi BMR (rumus Mifflin-St Jeor)</span><span>'+bmr+' kkal</span></div><div class="mrow"><span>Target protein per kg</span><span>'+r1(state.tg.p/w)+' g/kg</span></div><p class="sm" style="margin:6px 0 0">BMI tidak membedakan otot dan lemak, jadi untuk orang yang berlatih beban lebih akurat melihat lemak tubuh dan massa otot.</p>':'<p class="sm" style="margin:6px 0 0">Belum ada berat tercatat.</p>')
  +'<details style="margin-top:8px"><summary class="sm">Ubah profil</summary><div class="g2"><div><label for="pDob">Tanggal lahir</label><input class="fi" type="date" id="pDob" value="'+esc(P.dob)+'"></div><div><label for="pH">Tinggi (cm)</label><input class="fi" id="pH" inputmode="decimal" value="'+P.h+'"></div></div></details></div>';
  var B=bsorted(),lastE=B[B.length-1];
  if(lastE){var li='';BF.forEach(function(f){if(lastE[f[0]]==null)return;var pv=null;for(var i=B.length-2;i>=0;i--)if(B[i][f[0]]!=null){pv=B[i][f[0]];break}
    var d=pv!=null?r1(lastE[f[0]]-pv):null;li+='<div class="mrow" style="padding:3px 0"><span>'+f[1]+'</span><span>'+lastE[f[0]]+(f[2]?" "+f[2]:"")+(d!=null?'<span class="dl">'+(d>0?"+":"")+d+'</span>':'')+'</span></div>'});
-  $("bLast").innerHTML='<div class="c2"><b style="font-weight:500">Pengukuran terakhir</b><span class="sm" style="margin-left:8px">'+esc(lastE.date)+' · '+esc(lastE.src||"")+'</span><div style="margin-top:6px">'+li+'</div>'+(lastE.note?'<p class="sm" style="margin:6px 0 0">'+esc(lastE.note)+'</p>':'')+'</div>'}else $("bLast").innerHTML='<div class="c2"><p class="sm" style="margin:0">Belum ada pengukuran. Tambahkan hasil scan FTL atau timbangan di bawah.</p></div>';
+  $("bLast").innerHTML='<div class="c2"><b style="font-weight:500">Pengukuran terakhir</b><span class="sm" style="margin-left:8px">'+esc(lastE.date)+' · '+esc(lastE.src||"")+'</span><div style="margin-top:6px">'+li+'</div>'+(lastE.note?'<p class="sm" style="margin:6px 0 0">'+esc(lastE.note)+'</p>':'')+'</div>'}else $("bLast").innerHTML='<div class="c2"><p class="sm" style="margin:0">Belum ada pengukuran. Kirim screenshot hasil scan ke asisten untuk diimpor.</p></div>';
  var cc='';[["w","Berat (kg)"],["bf","Lemak tubuh (%)"],["mm","Otot rangka (kg)"]].forEach(function(f){var pts=B.filter(function(x){return x[f[0]]!=null});
   if(pts.length>=2)cc+='<div class="c2"><b style="font-weight:500">'+f[1]+'</b><div class="chart">'+line(pts.map(function(x){return x[f[0]]}),pts.map(function(x){return x.date.slice(5).replace("-","/")}),{label:f[1]})+'</div></div>'});
  $("bCharts").innerHTML=cc;
- $("bHist").innerHTML=B.length?'<p class="h">RIWAYAT</p><div class="c2" style="padding:2px 12px">'+B.slice().reverse().map(function(x){return '<div class="fe"><div class="tx"><b style="font-weight:500">'+esc(x.date)+'</b> <span class="sm">'+esc(x.src||"")+'</span><br><span class="sm">'+BF.filter(function(f){return x[f[0]]!=null}).map(function(f){return f[1]+" "+x[f[0]]}).join(" · ")+'</span></div><button data-bdel="'+esc(x.date+"|"+(x.src||""))+'" aria-label="Hapus">✕</button></div>'}).join("")+'</div>':"";
- if(!$("bdate").value)$("bdate").value=ymd(new Date())}
+ $("bHist").innerHTML=B.length?'<p class="h">RIWAYAT</p><div class="c2" style="padding:2px 12px">'+B.slice().reverse().map(function(x){return '<div class="fe"><div class="tx"><b style="font-weight:500">'+esc(x.date)+'</b> <span class="sm">'+esc(x.src||"")+'</span><br><span class="sm">'+BF.filter(function(f){return x[f[0]]!=null}).map(function(f){return f[1]+" "+x[f[0]]}).join(" · ")+'</span></div><button data-bdel="'+esc(x.date+"|"+(x.src||""))+'" aria-label="Hapus">✕</button></div>'}).join("")+'</div>':"";}
 function bkey(x){return x.date+"|"+(x.src||"")}
 function bUpsert(x){var k=bkey(x);state.body=state.body.filter(function(y){return bkey(y)!==k});state.body.push(x);state.bodyq[k]=x}
 var bTimer=null;function bMark(){persist();clearTimeout(bTimer);bTimer=setTimeout(window.flushBody,1500)}
-$("bSave").onclick=function(){var d=$("bdate").value,x={date:d,src:$("bsrc").value,note:$("bnote").value.trim()},any=false;
- BF.forEach(function(f){var v=num($("b_"+f[0]).value);x[f[0]]=v;if(v!=null)any=true});
- if(!d||!any){$("bMsg").textContent="Isi tanggal dan minimal satu angka.";return}
- bUpsert(x);bMark();BF.forEach(function(f){$("b_"+f[0]).value=""});$("bnote").value="";$("bMsg").textContent="Tersimpan.";renderBody()};
 $("bImpGo").onclick=function(){try{var a=JSON.parse($("bImp").value);if(!Array.isArray(a))throw 0;var n=0;
  a.forEach(function(o){if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(o.date||""))return;var x={date:o.date,src:String(o.src||"FTL scan"),note:String(o.note||"")},any=false;BF.forEach(function(f){var v=o[f[0]]==null?null:num(o[f[0]]);x[f[0]]=v;if(v!=null)any=true});if(any){bUpsert(x);n++}});
  bMark();$("bImpMsg").textContent=n+" pengukuran diimpor.";$("bImp").value="";renderBody()}catch(e){$("bImpMsg").textContent="Format JSON tidak valid."}};
