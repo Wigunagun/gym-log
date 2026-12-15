@@ -98,6 +98,8 @@ body.w{padding-bottom:200px!important}
 #modal img{max-width:100%;max-height:70vh;border-radius:10px}
 #modal button{height:42px;border-radius:10px;border:0;padding:0 18px;font:inherit}
 .chart{margin:0 0 6px}.chart svg{display:block}
+body.noai .nav{grid-template-columns:repeat(3,1fr)}
+body.noai .nav button[data-v=ask],body.noai #fAi,body.noai .ai{display:none!important}
 </style>
 </head>
 <body>
@@ -121,6 +123,7 @@ body.w{padding-bottom:200px!important}
 
 <details class="data"><summary>Data dan cadangan</summary>
 <p style="font-size:13px;color:var(--tx2);margin:8px 0 0" id="store"></p>
+<label class="row" style="border:0;padding:6px 0"><input type="checkbox" id="aiTog"><span>Aktifkan fitur AI<small>Butuh kunci API Anthropic di Apps Script (berbayar terpisah). Matikan kalau tidak dipakai.</small></span></label>
 <p style="font-size:13px;margin:10px 0 4px;font-weight:500">Sinkron Google Sheets</p>
 <input id="syncUrl" placeholder="URL Apps Script (…/exec)" style="width:100%;height:40px;border-radius:8px;border:0.5px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;padding:0 8px;margin:0 0 6px">
 <input id="syncToken" placeholder="Token rahasia" style="width:100%;height:40px;border-radius:8px;border:0.5px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;padding:0 8px;margin:0 0 6px">
@@ -339,7 +342,7 @@ window.flushDays=function(){var c=cfg(),keys=Object.keys(state.dayq||{});if(!c.u
  .catch(function(){fdBusy=false})};
 /* views */
 var pend=null,pendId=null,aiNote='';
-function showView(){ens();var v=state.view;$("toast").style.display="none";document.body.classList.toggle("w",v==="work");["work","food","dash","ask"].forEach(function(x){$("v"+x.charAt(0).toUpperCase()+x.slice(1)).hidden=(x!==v)});
+function showView(){ens();if(!state.ai&&state.view==="ask")state.view="work";var v=state.view;document.body.classList.toggle("noai",!state.ai);$("aiTog").checked=!!state.ai;$("toast").style.display="none";document.body.classList.toggle("w",v==="work");["work","food","dash","ask"].forEach(function(x){$("v"+x.charAt(0).toUpperCase()+x.slice(1)).hidden=(x!==v)});
  var b=document.querySelector(".bar");if(b)b.style.display=v==="work"?"flex":"none";
  var nb=$("nav").children;for(var i=0;i<nb.length;i++)nb[i].classList.toggle("on",nb[i].dataset.v===v);
  if(v==="food")renderFood();if(v==="dash")renderDash();if(v==="ask")renderAsk();else window.scrollTo(0,0)}
@@ -433,7 +436,7 @@ function renderDash(){ens();var H=state.history,today=new Date(),m0=mon(today),w
  +'<div class="c2"><b style="font-weight:500">Protein 14 hari (g)</b>'+(hasF?'<div class="chart">'+bars(pr,kl,{label:"Protein harian",targets:pt})+'</div>':'<p class="sm">Belum ada data nutrisi.</p>')+'</div>'
  +'<div class="c2"><b style="font-weight:500">Suplemen 14 hari terakhir</b><div style="margin-top:6px">'+spRows+'</div></div>'
  +healthCards()
- +'<div class="c2"><b style="font-weight:500">Ringkasan AI</b><div class="act"><button class="btn2" id="dAi">Buat ringkasan</button><span class="sm" id="dAiMsg"></span></div>'+(state.insight?'<div class="sm" style="margin:8px 0 0">'+esc(state.insight.date)+'</div><div style="margin-top:6px;font-size:14px">'+md(state.insight.text)+'</div>':'')+'</div>'
+ +'<div class="c2 ai"><b style="font-weight:500">Ringkasan AI</b><div class="act"><button class="btn2" id="dAi">Buat ringkasan</button><span class="sm" id="dAiMsg"></span></div>'+(state.insight?'<div class="sm" style="margin:8px 0 0">'+esc(state.insight.date)+'</div><div style="margin-top:6px;font-size:14px">'+md(state.insight.text)+'</div>':'')+'</div>'
  +'<div class="c2"><b style="font-weight:500">Foto progres</b><div class="act"><label class="btn2" for="gPhoto" style="display:inline-flex;align-items:center">Tambah foto</label><input type="file" id="gPhoto" accept="image/*" hidden><span class="sm" id="gMsg"></span></div>'
  +(gal.length?'<div class="gal" style="margin-top:10px">'+gal.map(function(p){return '<figure><img data-ph="'+esc(p.id)+'" data-open="'+esc(p.id)+'" alt="Foto progres">'+esc(p.date)+'</figure>'}).join("")+'</div>':'<p class="sm">Foto disimpan di perangkat ini saja, tidak ikut ke Google Sheets.</p>')+'</div>';
  fillImgs(dv)}
@@ -499,6 +502,7 @@ function healthCards(){var R=(state.health&&state.health.rows)||[];
  return h}
 window.pullHealth=function(){var c=cfg();if(!c.url||!c.token)return;fetch(c.url+(c.url.indexOf("?")<0?"?":"&")+"token="+encodeURIComponent(c.token)+"&what=health").then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&Array.isArray(j.rows)){state.health={rows:j.rows,ts:Date.now()};persist();if(state.view==="dash"||state.view==="food")window.render()}}).catch(function(){})};
 setTimeout(function(){window.pullHealth()},800);
+$("aiTog").addEventListener("change",function(e){state.ai=e.target.checked;persist();showView()});
 var r0=window.render;window.render=function(){r0();if(state.view==="food")renderFood();if(state.view==="dash")renderDash();if(state.view==="ask")renderAsk()};
 idbOpen(function(){showView()});
 })();
