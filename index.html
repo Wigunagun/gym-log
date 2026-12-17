@@ -266,11 +266,18 @@ function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"
 function lsGet(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function persist(){state.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function num(v){var n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null}
+var P2={"UA-A1":{sets:3,lo:6,hi:10,rest:120,fl:"f"},"UA-B1":{sets:3,lo:6,hi:10,rest:120,fl:"f"},"UA-C1":{sets:3,lo:10,hi:12,rest:60,fl:"f"},"UA-D1":{sets:3,lo:12,hi:15,rest:45,fl:"f"},"UA-E1":{sets:2,lo:8,hi:10,rest:90,fl:"f"},"UA-F1":{sets:3},"UA-G1":{sets:2},"UA-H1:c":{sets:2},"UA-H2:c":{sets:2},"UA-H3:c":{off:1},"UA-H4:c":{off:1},
+"LA-A1":{sets:3,lo:8,hi:10,rest:120,fl:"r"},"LA-B1":{off:1},"LA-C1":{sets:3,lo:8,hi:12,rest:120,fl:"f"},"LA-D1":{sets:3,lo:10,hi:15,rest:60,fl:"f"},"LA-E1":{sets:2,lo:10,hi:12,rest:75,fl:"r"},"LA-K1":{sets:2},"LA-K2":{sets:2},"LA-K3":{sets:3},"LA-K4":{sets:2},"LA-K5":{off:1},"LA-K6":{sets:2},
+"UB-A1":{sets:3,lo:6,hi:10,rest:120,fl:"f"},"UB-B1":{sets:3,lo:6,hi:10,rest:120,fl:"r"},"UB-C1":{sets:3,lo:8,hi:12,rest:75,fl:"f"},"UB-D1":{sets:2,lo:8,hi:12,rest:60,fl:"f"},"UB-E1":{off:1},"UB-F1":{sets:3,lo:8,hi:12,rest:60,fl:"f"},"UB-G1":{sets:3,lo:8,hi:12,rest:60,fl:"f"},"UB-H1":{off:1},"UB-I1":{off:1},"UB-J1":{sets:3},"UB-K1":{sets:2},"UB-H1:c":{sets:2},"UB-H2:c":{sets:2},"UB-H3:c":{off:1},"UB-H4:c":{off:1},
+"LB-A1":{sets:3,lo:8,hi:10,rest:120,fl:"r"},"LB-B1":{sets:3,lo:8,hi:12,rest:90,fl:"f"},"LB-C1":{sets:3,lo:8,hi:12,rest:75,fl:"f"},"LB-D1":{sets:2,lo:8,hi:10,rest:75,fl:"r"},"LB-E1":{off:1},"LB-F1":{sets:2},"LB-K7":{sets:2},"LB-K1":{sets:2},"LB-K2":{sets:2},"LB-K3":{sets:3},"LB-K4":{sets:2},"LB-K5":{off:1},"LB-K6":{sets:2}};
+function p2k(x){return x.id+(x.k==="core"?":c":"")}
+function ph2(){return state.wk>=23}
+function exl(dy){return ph2()?dy.ex.filter(function(x){var o=P2[p2k(x)];return !(o&&o.off)}):dy.ex}
 function isDeload(){return state.wk>=17&&(state.wk-17)%5===0}
 function main(x){return x.k===""||x.k==="sec"}
 function eff(x){var w=cur(x);if(w==null||x.bw)return w;if(isDeload()&&main(x)&&x.step){var u=Math.abs(x.step);if(x.step<0)return w;return Math.round(Math.round(w*0.65/u)*u*100)/100}return w}
 function day(){return PROGRAM.days.filter(function(d){return d.id===state.day})[0]||PROGRAM.days[0]}
-function view(x){var o={};for(var k in x)o[k]=x[k];var a=x.alt&&x.alt[state.branch];if(a)for(var j in a)o[j]=a[j];if(isDeload()&&main(x))o.sets=Math.min(o.sets,2);return o}
+function view(x){var o={};for(var k in x)o[k]=x[k];var a=x.alt&&x.alt[state.branch];if(a)for(var j in a)o[j]=a[j];if(ph2()){var q=P2[p2k(x)];if(q)for(var z in q)o[z]=q[z]}if(isDeload()&&main(x))o.sets=Math.min(o.sets,2);return o}
 function cur(x){var w=state.weights[x.id];return w!=null?w:x.w}
 function dk(){return state.day+"@"+state.wk}
 function D(){var d=state.draft[dk()];if(!d)d=state.draft[dk()]={ex:{},chk:{}};if(!d.ex)d.ex={};if(!d.chk)d.chk={};return d}
@@ -286,17 +293,17 @@ function render(){
  $("wk").innerHTML=[17,18,19,20,21,22,23,24,25,26,27,28].map(function(n){return '<option value="'+n+'"'+(n===state.wk?" selected":"")+">Week "+n+(state.wk!==n&&!(n>=17&&(n-17)%5===0)?"":"")+((n-17)%5===0?" · Deload":"")+"</option>"}).join("");$("eyebrow").textContent=b.n+" · "+PROGRAM.week+" "+state.wk+(isDeload()?" · DELOAD":"");$("title").textContent=dy.name+" · "+dy.title;
  $("branch").innerHTML=BRANCHES.map(function(x){return '<option value="'+x.id+'"'+(x.id===state.branch?" selected":"")+'>'+x.n+'</option>'}).join("");
  $("tabs").innerHTML=PROGRAM.days.map(function(x){return '<button data-day="'+x.id+'" class="'+(x.id===state.day?"on":"")+'">'+x.name+'</button>'}).join("");
- $("chips").innerHTML='<span class="pill">'+dy.time+'</span><span class="pill">'+dy.ex.length+' gerakan</span>'+(isDeload()?'<span class="pill w">Deload week</span>':'<span class="pill g">Progression week</span>');
+ $("chips").innerHTML='<span class="pill">'+(ph2()?"60-65 min":dy.time)+'</span><span class="pill">'+exl(dy).length+' gerakan</span>'+(isDeload()?'<span class="pill w">Deload week</span>':'<span class="pill g">Progression week</span>');
  $("rulesT").textContent=PROGRAM.week+" "+state.wk+(isDeload()?" · aturan deload":" · aturan progresi");
- $("rules").innerHTML=isDeload()?"→ Gerakan utama 2 set dengan beban ~65%, berhenti jauh dari gagal (sisakan 3-4 reps)<br>→ Korektif dan core tetap seperti biasa<br>→ Tidak ada kenaikan beban minggu ini, minggu depan lanjut progresi":"→ Beban naik otomatis kalau semua set mencapai rep atas dengan beban target<br>→ Kalau tidak sanggup, ubah angka beban di set itu dan tulis catatan<br>→ Sisakan 1-2 reps di set awal supaya set akhir tidak drop";
+ $("rules").innerHTML=isDeload()?"→ Gerakan utama 2 set dengan beban ~65%, berhenti jauh dari gagal (sisakan 3-4 reps)<br>→ Korektif dan core tetap seperti biasa<br>→ Tidak ada kenaikan beban minggu ini, minggu depan lanjut progresi":(ph2()?"→ 3 set kerja per gerakan: set 1-2 sisakan 1-2 reps, set 3 sampai gagal di mesin dan cable<br>→ Gerakan bebas (split squat, RDL, T-bar) berhenti 1 rep sebelum gagal, demi punggung<br>→ Beban naik otomatis kalau semua set mencapai rep atas. Kalau set 1 sudah lewat rep atas, naikkan beban<br>→ Korektif dan core tetap dikerjakan, set-nya dipadatkan":"→ Beban naik otomatis kalau semua set mencapai rep atas dengan beban target<br>→ Kalau tidak sanggup, ubah angka beban di set itu dan tulis catatan<br>→ Sisakan 1-2 reps di set awal supaya set akhir tidak drop");
  var h='<details class="sec" open><summary>Warm-up · ~10 menit</summary>'+listRows(dy.warm,"w")+'</details>',grp="";
- dy.ex.forEach(function(x0){var x=view(x0),e=dfor(x0);
+ exl(dy).forEach(function(x0){var x=view(x0),e=dfor(x0);
   var g=x0.k==="cor"?"KOREKTIF · PERMANEN":x0.k==="core"?"CORE FINISHER":"MAIN WORK";
   if(g!==grp){grp=g;h+='<p class="h">'+g+'</p>'}
   var ls=lastOf(x0),w=eff(x0),nx=(!isDeload()&&x0.step&&!x0.bw&&w!=null)?Math.round((w+x0.step)*100)/100:null;
   h+='<section class="card '+x0.k+'" data-ex="'+x0.id+'"><div class="hd"><i>'+x0.id.split("-")[1]+'</i><strong>'+esc(x.n)+'</strong></div>'
   +'<div><span class="pill '+(x0.t==="Primary"?"r":x0.t==="Corrective"?"g":"")+'">'+x0.t+'</span>'+(w!=null&&!x0.bw?'<span class="pill w">'+w+' '+esc(x0.u)+'</span>':'<span class="pill w">'+(x0.bw?esc(x0.u):"isi beban sendiri")+'</span>')+'</div>'
-  +'<div class="meta"><span>'+x.sets+'×'+(x.lo===x.hi?x.hi:x.lo+"-"+x.hi)+'</span><span>Rest '+(x.rest>=60?Math.round(x.rest/60*10)/10+" mnt":x.rest+"s")+'</span>'+(x.tempo?'<em>'+x.tempo+'</em>':'')+'</div>'
+  +'<div class="meta"><span>'+x.sets+'×'+(x.lo===x.hi?x.hi:x.lo+"-"+x.hi)+'</span><span>Rest '+(x.rest>=60?Math.round(x.rest/60*10)/10+" mnt":x.rest+"s")+'</span>'+(x.tempo?'<em>'+x.tempo+'</em>':'')+(x.fl?'<span class="pill w">'+(x.fl==='f'?'Set terakhir sampai gagal':'Stop 1 rep sebelum gagal')+'</span>':'')+'</div>'
   +(nx!=null?'<div><span class="pill g">Berikutnya '+nx+(x0.step<0?" kg bantuan":" kg")+' kalau '+x.sets+'×'+x.hi+' bersih</span></div>':'')
   +(ls?'<div class="last">Terakhir ('+ls.d+'): '+ls.s.map(function(s){return (s.w!=null?s.w+"×":"")+s.r}).join(", ")+(ls.n?'<br>Catatan: '+esc(ls.n):'')+'</div>':'')
   +'<p class="cue">'+esc(x.cue)+'</p><div class="lbl"><span></span><span>'+(x0.bw?"-":"beban")+'</span><span>'+(/detik/.test(x.u)?"detik":/^m$/.test(x.u)?"meter":"reps")+'</span><span></span></div>';
@@ -328,9 +335,9 @@ $("list").addEventListener("click",function(e){var b=e.target.closest(".ck");if(
  s.done=!s.done;row.classList.toggle("done",s.done);b.textContent=s.done?"✓":"○";var n=num(s.r);row.classList.toggle("low",!!(s.done&&n!=null&&n<x.lo));persist();if(s.done)startTimer(x.rest)});
 $("skip").addEventListener("click",function(){clearInterval(tick);$("timer").textContent="0:00"});
 $("finish").addEventListener("click",function(){var dy=day(),up=[],sets={},notes={},names={},any=false,fill=0;
- dy.ex.forEach(function(x0){var x=view(x0),e=dfor(x0),dn=e.sets.slice(0,x.sets).map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.done}).map(function(o){var rr=num(o.s.r);if(rr==null){rr=x.lo;fill++}return {w:o.s.w,r:rr,i:o.i+1}});
+ exl(dy).forEach(function(x0){var x=view(x0),e=dfor(x0),dn=e.sets.slice(0,x.sets).map(function(s,i){return {s:s,i:i}}).filter(function(o){return o.s.done}).map(function(o){var rr=num(o.s.r);if(rr==null){rr=x.lo;fill++}return {w:o.s.w,r:rr,i:o.i+1}});
   if(dn.length){any=true;names[x0.id]=x.n;sets[x0.id]=dn;if(e.note&&e.note.trim())notes[x0.id]=e.note.trim();
-   var n=nextW(x0,e.sets.slice(0,x.sets));if(n!=null){state.weights[x0.id]=n;up.push(x.n+" → "+n+(x0.step<0?" kg bantuan":" kg"))}}});
+   var n=nextW(x,e.sets.slice(0,x.sets));if(n!=null){state.weights[x0.id]=n;up.push(x.n+" → "+n+(x0.step<0?" kg bantuan":" kg"))}}});
  if(!any){toast("Belum ada set yang dicentang.",false);return}
  if(fill)setTimeout(function(){toast(fill+" set tanpa reps dicatat di batas bawah target.",true)},400);
  var d=new Date(),b=BRANCHES.filter(function(z){return z.id===state.branch})[0];
